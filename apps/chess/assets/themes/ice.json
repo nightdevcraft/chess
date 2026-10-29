@@ -1,0 +1,63 @@
+{
+  "id": "ice",
+  "name": "Лёд",
+  "nameEn": "Ice",
+  "dark": true,
+  "background": "#0B1B26",
+  "surface": "#12293A",
+  "text": "#E6F6FF",
+  "textMuted": "#8DB3C7",
+  "frame": {
+    "kind": "solid",
+    "colors": [
+      "#16364A",
+      "#1E4862"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#0F2433"
+    ]
+  },
+  "pointA": "#1F4A63",
+  "pointB": "#7FC8E8",
+  "bar": "#0B1B26",
+  "squareLight": "#E8F1F8",
+  "squareDark": "#A7E3EE",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#BFE6F7"
+    ],
+    "rim": "#DFF5FF",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#3C6F8C",
+      "#07141C"
+    ],
+    "rim": "#7FC8E8",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#E6F6FF",
+    "faceOpacity": 0.75,
+    "pip": "#0B1B26",
+    "edge": "#7FC8E8"
+  },
+  "accent": "#7FC8E8",
+  "accentText": "#7FC8E8",
+  "button": "#7FC8E8",
+  "onButton": "#06141C",
+  "landing": "ring",
+  "particles": [
+    "#FFFFFF",
+    "#7FC8E8",
+    "#BFE6F7"
+  ],
+  "texture": "assets/boards/ice.webp"
+}

@@ -1,0 +1,7 @@
+Chess piece shapes "cburnett"
+Copyright (c) Colin M.L. Burnett
+
+The piece outlines are drawn from the SVG set by Colin M.L. Burnett
+(via the Lichess project, lila), licensed under the GNU General Public
+License, version 2 or later. In this app they are distributed under
+GPLv3, see "Шахматы (приложение)".

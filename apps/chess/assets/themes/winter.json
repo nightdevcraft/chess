@@ -1,0 +1,65 @@
+{
+  "id": "winter",
+  "name": "Новогодняя",
+  "nameEn": "New Year",
+  "dark": true,
+  "background": "#0B1A16",
+  "surface": "#12261F",
+  "text": "#F2F5EF",
+  "textMuted": "#A9BDB3",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#5A1420",
+      "#7A1E2C",
+      "#3E0C15"
+    ]
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#123A2C",
+      "#184A38",
+      "#0E2E23"
+    ]
+  },
+  "pointA": "#E9E2CF",
+  "pointB": "#B8232F",
+  "bar": "#3E0C15",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#D9E4EE"
+    ],
+    "rim": "#E6C46A",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "cherry",
+    "colors": [
+      "#C3283A",
+      "#5E0A16"
+    ],
+    "rim": "#E6C46A",
+    "rings": 1
+  },
+  "dice": {
+    "face": "#F7F3E8",
+    "faceOpacity": 1.0,
+    "pip": "#B8232F",
+    "edge": "#E6C46A"
+  },
+  "accent": "#E6C46A",
+  "accentText": "#E6C46A",
+  "button": "#E6C46A",
+  "onButton": "#2A1C02",
+  "landing": "ring",
+  "particles": [
+    "#E6C46A",
+    "#FFFFFF",
+    "#D63A4A"
+  ],
+  "squareLight": "#6E9A80",
+  "squareDark": "#21503D"
+}

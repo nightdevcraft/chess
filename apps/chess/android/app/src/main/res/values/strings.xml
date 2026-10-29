@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Название под иконкой: русский для ru/be/kk/ky, иначе английский — как язык игры. -->
+<resources>
+    <string name="app_name">Chess</string>
+</resources>

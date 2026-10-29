@@ -1,0 +1,6 @@
+# Скопировать в key.properties (в .gitignore) и заполнить.
+# storeFile — относительно android/app или абсолютный путь.
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=/Users/you/keys/chess-upload.jks

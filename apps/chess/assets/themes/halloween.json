@@ -1,0 +1,65 @@
+{
+  "id": "halloween",
+  "name": "Тыквенная ночь",
+  "nameEn": "Pumpkin Night",
+  "dark": true,
+  "background": "#120C1A",
+  "surface": "#1E1428",
+  "text": "#F4EADF",
+  "textMuted": "#B7A4C4",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#2A1A33",
+      "#3B2547",
+      "#1A0F22"
+    ]
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#1B1424",
+      "#251A31",
+      "#140E1B"
+    ]
+  },
+  "pointA": "#5A4378",
+  "pointB": "#E8742A",
+  "bar": "#1A0F22",
+  "lightChecker": {
+    "kind": "amber",
+    "colors": [
+      "#FFB15C",
+      "#E06A1B"
+    ],
+    "rim": "#FFD39A",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#3A3346",
+      "#08060C"
+    ],
+    "rim": "#8E6FB5",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#2A1D36",
+    "faceOpacity": 0.95,
+    "pip": "#FF9A3D",
+    "edge": "#8E6FB5"
+  },
+  "accent": "#FF8A2B",
+  "accentText": "#FF9A3D",
+  "button": "#FF8A2B",
+  "onButton": "#1A0B02",
+  "landing": "dust",
+  "particles": [
+    "#FF8A2B",
+    "#FFD39A",
+    "#9B7BD0"
+  ],
+  "squareLight": "#8A6FAE",
+  "squareDark": "#3E2D52"
+}

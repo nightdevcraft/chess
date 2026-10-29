@@ -1,0 +1,15 @@
+name: chess_sim
+description: Партии бот против бота, калибровка уровней сложности на Stockfish.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  args: ^2.7.0
+  chess_engine:
+    path: ../../packages/chess_engine
+
+dev_dependencies:
+  lints: ^6.0.0

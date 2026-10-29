@@ -1,0 +1,63 @@
+{
+  "id": "amber",
+  "name": "Янтарь",
+  "nameEn": "Amber",
+  "dark": true,
+  "background": "#1C120A",
+  "surface": "#2A1B10",
+  "text": "#FBEBD3",
+  "textMuted": "#C4A785",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#3B2413",
+      "#4E3019",
+      "#2C1A0D"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#2A1A0E"
+    ]
+  },
+  "pointA": "#6B3E17",
+  "pointB": "#D08A2E",
+  "bar": "#1C120A",
+  "squareLight": "#E2B271",
+  "squareDark": "#7A4A1F",
+  "lightChecker": {
+    "kind": "amber",
+    "colors": [
+      "#FFE7A8",
+      "#E0962B"
+    ],
+    "rim": "#FFD27A",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#5A3A22",
+      "#140B05"
+    ],
+    "rim": "#D08A2E",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#FFE7A8",
+    "faceOpacity": 0.85,
+    "pip": "#3B2413",
+    "edge": "#D08A2E"
+  },
+  "accent": "#FFB547",
+  "accentText": "#FFB547",
+  "button": "#FFB547",
+  "onButton": "#241305",
+  "landing": "flash",
+  "particles": [
+    "#FFB547",
+    "#FFE7A8",
+    "#D08A2E"
+  ]
+}

@@ -1,0 +1,111 @@
+# ============================================================
+# Шахматы — в репозиторий идут только исходники (GPLv3).
+# Корень работает как белый список: всё, что не разрешено ниже, игнорируется.
+# ============================================================
+
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/pubspec.yaml
+!/pubspec.lock
+!/apps/
+!/packages/
+!/tools/
+
+# Из tools/ — только симулятор (участник pub workspace, без него не соберётся).
+/tools/*
+!/tools/sim/
+
+# ------------------------------------------------------------
+# ИИ-ассистенты: инструкции, память, настройки, агентские каналы
+# ------------------------------------------------------------
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+.claude/
+.claudeignore
+.mcp.json
+AGENTS.md
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.copilot/
+.github/copilot-instructions.md
+.aider*
+.codex/
+.continue/
+.clinerules
+.cline/
+.roo/
+.kiro/
+.junie/
+.transfer/
+
+# ------------------------------------------------------------
+# Секреты и ключи (никогда в git)
+# ------------------------------------------------------------
+*.local.json
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+local.properties
+
+# ------------------------------------------------------------
+# IDE и ОС
+# ------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.run/
+.DS_Store
+*.swp
+*.tmp
+*.log
+
+# ------------------------------------------------------------
+# Сборка, кеши, сгенерированное
+# ------------------------------------------------------------
+.dart_tool/
+build/
+coverage/
+.packages
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+**/android/.gradle/
+**/android/.kotlin/
+**/android/app/.cxx/
+**/ios/Pods/
+**/macos/Pods/
+**/ios/.symlinks/
+**/Flutter/ephemeral/
+__pycache__/
+*.pyc
+
+# ------------------------------------------------------------
+# Не исходники приложения
+# ------------------------------------------------------------
+# Картинки для магазинов
+/apps/chess/store/
+# Скриншоты и листы из тестов-съёмок
+/apps/chess/test/shots/out/
+/apps/chess/test/shots/*.png
+# Упавшие golden-тесты
+**/test/golden/failures/
+# Вывод симулятора
+/tools/sim/out/

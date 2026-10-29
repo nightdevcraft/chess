@@ -1,0 +1,41 @@
+Оригинальный арт «Шахмат»
+© 2026 NightDevCraft. Все права защищены.
+
+К арту относятся:
+- стикеры (assets/stickers/);
+- набор «Рим»: армия легионеров и варваров (assets/armies/romans/),
+  доска «Форум» и фон набора (assets/boards/forum.webp,
+  assets/backdrops/forum.webp);
+- набор «Лес»: армия эльфов и орков (assets/armies/elves/),
+  доска «Лесная поляна» и фон набора (assets/boards/forest.webp,
+  assets/backdrops/forest.webp).
+
+Исходный код приложения открыт под GNU GPL v3, но на перечисленный арт
+эта лицензия не распространяется. Арт входит в репозиторий, чтобы проект
+собирался. Использовать его в других сборках и приложениях, копировать,
+изменять и распространять отдельно от официального приложения без
+письменного разрешения правообладателя нельзя.
+
+Связь: nightdevcraft@yandex.ru
+
+------------------------------------------------------------
+
+Original artwork of "Chess"
+© 2026 NightDevCraft. All rights reserved.
+
+The artwork consists of:
+- stickers (assets/stickers/);
+- the "Rome" pack: the legionaries and barbarians army
+  (assets/armies/romans/), the "Forum" board and the pack background
+  (assets/boards/forum.webp, assets/backdrops/forum.webp);
+- the "Forest" pack: the elves and orcs army (assets/armies/elves/),
+  the "Forest Glade" board and the pack background
+  (assets/boards/forest.webp, assets/backdrops/forest.webp).
+
+The app's source code is released under the GNU GPL v3; that license
+does not cover the artwork listed above. The artwork is included in the
+repository so that the project builds. It may not be used in other
+builds or apps, copied, modified or distributed separately from the
+official app without the copyright holder's written permission.
+
+Contact: nightdevcraft@yandex.ru

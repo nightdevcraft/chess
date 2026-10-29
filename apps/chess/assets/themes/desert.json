@@ -1,0 +1,66 @@
+{
+  "id": "desert",
+  "name": "Пергамент",
+  "nameEn": "Parchment",
+  "dark": false,
+  "background": "#F4E7D2",
+  "surface": "#FBF3E6",
+  "text": "#2E2217",
+  "textMuted": "#7A6450",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#8A5A34",
+      "#A8703F",
+      "#6E4526"
+    ]
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#E9D2A9",
+      "#C9A777",
+      "#F7E6C4"
+    ]
+  },
+  "pointA": "#C0643A",
+  "pointB": "#7A4A2A",
+  "bar": "#6E4526",
+  "squareLight": "#FFE2A3",
+  "squareDark": "#A58768",
+  "lightChecker": {
+    "kind": "bone",
+    "colors": [
+      "#FFF8EC",
+      "#E3D2B5"
+    ],
+    "rim": "#C9A777",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "cherry",
+    "colors": [
+      "#8A3E22",
+      "#3E1A0C"
+    ],
+    "rim": "#E3A26F",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#FFF8EC",
+    "faceOpacity": 1.0,
+    "pip": "#7A4A2A",
+    "edge": "#A8703F"
+  },
+  "accent": "#D9793F",
+  "accentText": "#9A4A1E",
+  "button": "#9A4A1E",
+  "onButton": "#FFF8EC",
+  "landing": "dust",
+  "particles": [
+    "#D9793F",
+    "#F7E6C4",
+    "#7A4A2A"
+  ],
+  "texture": "assets/boards/desert.webp"
+}

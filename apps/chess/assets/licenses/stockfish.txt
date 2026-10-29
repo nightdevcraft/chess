@@ -1,0 +1,11 @@
+Stockfish 17 — chess engine
+Copyright (C) 2004-2025 The Stockfish developers (see AUTHORS file)
+https://stockfishchess.org — https://github.com/official-stockfish/Stockfish
+
+Stockfish is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. The NNUE evaluation networks are part of the Stockfish project and
+distributed under the same license.
+
+Built into the app through the stockfish_chess_engine package (GPLv3).

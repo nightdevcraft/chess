@@ -1,0 +1,66 @@
+{
+  "id": "neon",
+  "name": "Неон",
+  "nameEn": "Neon",
+  "dark": true,
+  "background": "#07060F",
+  "surface": "#120F24",
+  "text": "#F2EEFF",
+  "textMuted": "#A39CC8",
+  "frame": {
+    "kind": "neon",
+    "colors": [
+      "#0D0B1C",
+      "#FF3EA5"
+    ],
+    "stroke": "#FF3EA5"
+  },
+  "field": {
+    "kind": "neon",
+    "colors": [
+      "#0A0916",
+      "#25E4FF"
+    ],
+    "stroke": "#25E4FF"
+  },
+  "pointA": "#5B1E7A",
+  "pointB": "#1590A8",
+  "bar": "#07060F",
+  "squareLight": "#2C2758",
+  "squareDark": "#120F2A",
+  "lightChecker": {
+    "kind": "neon",
+    "colors": [
+      "#E9FDFF",
+      "#7FE9FF"
+    ],
+    "rim": "#25E4FF",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "neon",
+    "colors": [
+      "#6A1B55",
+      "#1A0616"
+    ],
+    "rim": "#FF3EA5",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#120F24",
+    "faceOpacity": 0.95,
+    "pip": "#25E4FF",
+    "pipAlt": "#FF3EA5",
+    "edge": "#FF3EA5"
+  },
+  "accent": "#FF3EA5",
+  "accentText": "#FF6FBE",
+  "button": "#FF3EA5",
+  "onButton": "#120010",
+  "landing": "flash",
+  "particles": [
+    "#FF3EA5",
+    "#25E4FF",
+    "#FFFFFF"
+  ]
+}

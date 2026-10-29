@@ -1,0 +1,68 @@
+import 'package:chess/core/ads/yandex_ad_service.dart';
+import 'package:chess/core/config/app_config.dart';
+import 'package:chess/core/settings/core_settings.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+const Duration kAppOpenTimeout = Duration(seconds: 3);
+
+enum RewardOutcome {
+  /// Ролик досмотрен, награда засчитана.
+  rewarded,
+
+  /// Закрыт раньше времени. Не ошибка: ругаться на передумавшего не за что.
+  dismissed,
+
+  /// Не загрузился или не показался.
+  failed,
+}
+
+/// Реклама за интерфейсом: в сборке без рекламы на его месте [NoAdService].
+abstract interface class AdService {
+  bool get isAvailable;
+
+  /// Загрузить межстраничную заранее, чтобы в конце партии не ждать сеть.
+  void preloadInterstitial();
+
+  /// Показать межстраничную, если она уже загружена. `true` — показана.
+  Future<bool> showInterstitial();
+
+  /// Реклама при открытии. Ждёт загрузки не дольше [timeout].
+  Future<bool> showAppOpen({Duration timeout = kAppOpenTimeout});
+
+  Future<RewardOutcome> showRewarded();
+
+  Future<void> dispose();
+}
+
+final class NoAdService implements AdService {
+  const NoAdService();
+
+  @override
+  bool get isAvailable => false;
+
+  @override
+  void preloadInterstitial() {}
+
+  @override
+  Future<bool> showInterstitial() async => false;
+
+  @override
+  Future<bool> showAppOpen({Duration timeout = kAppOpenTimeout}) async => false;
+
+  @override
+  Future<RewardOutcome> showRewarded() async => RewardOutcome.failed;
+
+  @override
+  Future<void> dispose() async {}
+}
+
+final adServiceProvider = Provider<AdService>((ref) {
+  final config = ref.watch(appConfigProvider);
+  // Секрет «для своих» выключает рекламу целиком: SDK даже не поднимается.
+  final unlockAll = ref.watch(coreSettingsProvider.select((s) => s.unlockAll));
+  final AdService service = config.adsEnabled && !unlockAll
+      ? YandexAdService(units: config.adUnits, rewardedOnly: config.rewardedOnly)
+      : const NoAdService();
+  ref.onDispose(service.dispose);
+  return service;
+});

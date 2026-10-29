@@ -1,0 +1,66 @@
+{
+  "id": "walnut",
+  "name": "Клён и орех",
+  "nameEn": "Maple and walnut",
+  "dark": true,
+  "background": "#14100C",
+  "surface": "#211A14",
+  "text": "#F3EADF",
+  "textMuted": "#BCA893",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#4A2E1B",
+      "#6B4328",
+      "#37210F"
+    ]
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#1E4D35",
+      "#2A6346",
+      "#173D2A"
+    ]
+  },
+  "pointA": "#E9DCC0",
+  "pointB": "#7B2D26",
+  "bar": "#37210F",
+  "squareLight": "#E9D2B1",
+  "squareDark": "#553B32",
+  "lightChecker": {
+    "kind": "bone",
+    "colors": [
+      "#FFF9EE",
+      "#E4D6BC"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#3B3B3B",
+      "#0B0B0B"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "dice": {
+    "face": "#FFF9EE",
+    "faceOpacity": 1.0,
+    "pip": "#1A1A1A",
+    "edge": "#CDB891"
+  },
+  "accent": "#D9B26A",
+  "accentText": "#D9B26A",
+  "button": "#D9B26A",
+  "onButton": "#1A1206",
+  "landing": "ring",
+  "particles": [
+    "#D9B26A",
+    "#FFF9EE",
+    "#2A6346"
+  ],
+  "texture": "assets/boards/walnut.webp"
+}

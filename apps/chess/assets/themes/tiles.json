@@ -1,0 +1,64 @@
+{
+  "id": "tiles",
+  "name": "Турнирная",
+  "nameEn": "Tournament",
+  "dark": false,
+  "background": "#EEF0E4",
+  "surface": "#F8F9F1",
+  "text": "#1E2A1A",
+  "textMuted": "#5E6B57",
+  "frame": {
+    "kind": "solid",
+    "colors": [
+      "#5F7A43",
+      "#4E6837"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#F8F9F1"
+    ]
+  },
+  "pointA": "#769656",
+  "pointB": "#4E6837",
+  "bar": "#4E6837",
+  "squareLight": "#EDEDD2",
+  "squareDark": "#759555",
+  "lightChecker": {
+    "kind": "glaze",
+    "colors": [
+      "#FFFFFF",
+      "#E9E4DA"
+    ],
+    "rim": "#1D3F8F",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "glaze",
+    "colors": [
+      "#4E73C9",
+      "#132B63"
+    ],
+    "rim": "#F8F1E4",
+    "rings": 1
+  },
+  "dice": {
+    "face": "#FFFFFF",
+    "faceOpacity": 1.0,
+    "pip": "#1D3F8F",
+    "pipAlt": "#C8553D",
+    "edge": "#1D3F8F"
+  },
+  "accent": "#E0A93B",
+  "accentText": "#3F5A25",
+  "button": "#4E6E33",
+  "onButton": "#FFFFFF",
+  "landing": "ring",
+  "particles": [
+    "#769656",
+    "#EEEED2",
+    "#E0A93B"
+  ],
+  "texture": "assets/boards/tiles.webp"
+}

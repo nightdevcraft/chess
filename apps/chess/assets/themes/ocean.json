@@ -1,0 +1,63 @@
+{
+  "id": "ocean",
+  "name": "Стекло",
+  "nameEn": "Glass",
+  "dark": false,
+  "background": "#E4EDF3",
+  "surface": "#F3F8FB",
+  "text": "#1B2A36",
+  "textMuted": "#5B6C7A",
+  "frame": {
+    "kind": "solid",
+    "colors": [
+      "#46667A",
+      "#355266"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#F3F8FB"
+    ]
+  },
+  "pointA": "#7EA7C0",
+  "pointB": "#3E86B8",
+  "bar": "#355266",
+  "squareLight": "#DCEAF3",
+  "squareDark": "#7EA7C0",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#CFE7F2"
+    ],
+    "rim": "#9FDCEB",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#1D4E7A",
+      "#031424"
+    ],
+    "rim": "#4FC3D9",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#0B3A5A",
+    "faceOpacity": 0.9,
+    "pip": "#FFFFFF",
+    "edge": "#4FC3D9"
+  },
+  "accent": "#3E86B8",
+  "accentText": "#24597F",
+  "button": "#2F6E99",
+  "onButton": "#FFFFFF",
+  "landing": "ring",
+  "particles": [
+    "#DCEAF3",
+    "#7EA7C0",
+    "#FFFFFF"
+  ],
+  "texture": "assets/boards/ocean.webp"
+}

@@ -1,0 +1,65 @@
+{
+  "id": "marble",
+  "name": "Мрамор",
+  "nameEn": "Marble",
+  "dark": false,
+  "background": "#ECECEA",
+  "surface": "#F7F7F5",
+  "text": "#1E2124",
+  "textMuted": "#62676D",
+  "frame": {
+    "kind": "marble",
+    "colors": [
+      "#2E3236",
+      "#4A4F55"
+    ],
+    "stroke": "#B9A06A"
+  },
+  "field": {
+    "kind": "marble",
+    "colors": [
+      "#F4F3EF",
+      "#DCDAD3"
+    ]
+  },
+  "pointA": "#3A3F45",
+  "pointB": "#B9A06A",
+  "bar": "#2E3236",
+  "squareLight": "#ADAEB7",
+  "squareDark": "#3D3F3E",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#D9D6CF"
+    ],
+    "rim": "#B9A06A",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#5A6068",
+      "#15181B"
+    ],
+    "rim": "#B9A06A",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#FFFFFF",
+    "faceOpacity": 1.0,
+    "pip": "#1E2124",
+    "edge": "#2E3236"
+  },
+  "accent": "#B9A06A",
+  "accentText": "#6E5A2C",
+  "button": "#1E2124",
+  "onButton": "#F7F7F5",
+  "landing": "ring",
+  "particles": [
+    "#B9A06A",
+    "#FFFFFF",
+    "#62676D"
+  ],
+  "texture": "assets/boards/marble.webp"
+}

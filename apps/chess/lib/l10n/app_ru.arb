@@ -1,0 +1,746 @@
+{
+  "@@locale": "ru",
+  "appName": "Шахматы",
+  "collectionTitle": "Коллекция",
+  "collectionTabBoards": "Доски",
+  "collectionTabPieces": "Фигуры",
+  "collectionTabTrails": "След хода",
+  "collectionTabWin": "Победа",
+  "collectionOwned": "Открыто {owned} из {total}",
+  "@collectionOwned": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionSelected": "Выбрано",
+  "collectionUnlocked": "Открыто",
+  "collectionWatch": "За ролик",
+  "adLoading": "Загружаем…",
+  "collectionAdFailed": "Ролик не загрузился. Попробуйте позже.",
+  "collectionFree": "Открыто сразу",
+  "collectionUnlockWins": "{count, plural, one{{count} победа} few{{count} победы} many{{count} побед} other{{count} победы}}",
+  "@collectionUnlockWins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockStreak": "{count, plural, one{Серия из {count} победы} other{Серия из {count} побед}}",
+  "@collectionUnlockStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockBeatMaster": "Победа над «Мастером»",
+  "collectionUnlockDaily": "Награда 7-го дня",
+  "collectionUnlockTournament": "Победа в турнире недели",
+  "collectionUnlockTournaments": "{count, plural, one{{count} победа в турнире недели} few{{count} победы в турнирах недели} many{{count} побед в турнирах недели} other{{count} победы в турнирах недели}}",
+  "@collectionUnlockTournaments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockPuzzles": "{count, plural, one{{count} решённая задача} few{{count} решённые задачи} many{{count} решённых задач} other{{count} решённой задачи}}",
+  "@collectionUnlockPuzzles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockTutorial": "Пройти обучение",
+  "collectionUnlockGames": "{count, plural, one{{count} сыгранная партия} few{{count} сыгранные партии} many{{count} сыгранных партий} other{{count} сыгранной партии}}",
+  "@collectionUnlockGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockMars": "{count, plural, one{{count} победа матом} few{{count} победы матом} many{{count} побед матом} other{{count} победы матом}}",
+  "@collectionUnlockMars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockRating": "Рейтинг {count}",
+  "@collectionUnlockRating": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionUnlockAchievements": "{count, plural, one{{count} достижение} few{{count} достижения} many{{count} достижений} other{{count} достижения}}",
+  "@collectionUnlockAchievements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyTitle": "Награда дня",
+  "dailyRare": "Седьмой день — редкая награда: «{name}»!",
+  "@dailyRare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyHints": "День {day}: {count, plural, one{+{count} подсказка} few{+{count} подсказки} many{+{count} подсказок} other{+{count} подсказки}}",
+  "@dailyHints": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyNote": "Заходите каждый день. Если пропустить день, неделя начнётся заново.",
+  "dailyClaim": "Забрать",
+  "boardOffHere": "Вывести сюда",
+  "boardOff": "Вывести",
+  "collectionTabStickers": "Стикеры",
+  "collectionUnlockAchievement": "Достижение «{name}»",
+  "@collectionUnlockAchievement": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionUnlockSecret": "Секретное условие",
+  "collectionEventHint": "Возьмите подсказку",
+  "collectionEventDuo": "Сыграйте партию вдвоём",
+  "collectionEventHistory": "Откройте список ходов партии",
+  "collectionEventBearOff": "Проведите пешку в ферзи",
+  "collectionEventLoss": "Первое поражение",
+  "collectionEventRematch": "Отыграйтесь после поражения",
+  "stickersAbout": "Открытые стикеры можно отправлять друзьям. Соберите все, и откроется весь набор для Telegram.",
+  "stickersShare": "Поделиться",
+  "stickersWholePack": "Весь набор в Telegram",
+  "stickersShumokText": "Не спится? В Шумке есть дождь, море и белый шум, чтобы уснуть.",
+  "stickersShumokOpen": "Шумок в RuStore",
+  "gameNewSticker": "Новый стикер: «{name}»",
+  "@gameNewSticker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stickersCardFooter": "Шахматы · NightDevCraft",
+  "stickersShareText": "Новый стикер в моей коллекции: «{name}». Сыграем в шахматы? {link}",
+  "@stickersShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "stickersShareFailed": "Не получилось поделиться. Попробуйте ещё раз.",
+  "tutorialTitle": "Обучение",
+  "tutorialPractice": "Практика с «Новичком»",
+  "tutorialPracticeNote": "В практике подсказка покажет лучший ход. Пройдёте все уроки и получите три подсказки в подарок.",
+  "tutorialHintLine": "Подсказка: {hint}",
+  "@tutorialHintLine": {
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorialNextLesson": "Следующий урок",
+  "tutorialDone": "Готово",
+  "tutorialHint": "Подсказка",
+  "tutorialNext": "Далее",
+  "tutorialRetry": "Заново",
+  "puzzlesTitle": "Задачи",
+  "puzzlesWhiteToMove": "Ход белых. Найдите лучший ход.",
+  "puzzlesBlackToMove": "Ход чёрных. Найдите лучший ход.",
+  "puzzlesGood": "Верно! Соперник отвечает — продолжайте.",
+  "puzzlesShow": "Показать ответ",
+  "puzzlesThemeMate1": "Мат в 1 ход",
+  "puzzlesThemeMate2": "Мат в 2 хода",
+  "puzzlesThemeMate3": "Мат в 3 хода",
+  "puzzlesThemeMaterial": "Выигрыш материала",
+  "puzzlesEmpty": "Задачи не загрузились. Попробуйте перезапустить приложение.",
+  "puzzlesSolved": "Верно! Задача решена.",
+  "puzzlesWrong": "Есть ход сильнее — он показан стрелкой.",
+  "puzzlesPuzzleN": "Задача {number}",
+  "@puzzlesPuzzleN": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "puzzlesCounter": "{index} из {total}",
+  "@puzzlesCounter": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "puzzlesNext": "Следующая",
+  "puzzlesRetry": "Ещё раз",
+  "puzzlesSkip": "Дальше",
+  "gameLevelNovice": "Новичок",
+  "gameLevelAmateur": "Любитель",
+  "gameLevelMaster": "Мастер",
+  "gameSideWhite": "Белые",
+  "gameSideBlack": "Чёрные",
+  "gameTurnWhite": "Ход белых",
+  "gameTurnBlack": "Ход чёрных",
+  "gameNoticeLastRoll": "Право последнего броска",
+  "gameNoticeNoMovesPass": "Ходов нет — пропуск",
+  "gameNoticeCannotMove": "Этой фигурой сейчас не сходить",
+  "gameNoticeOpponentNoMoves": "У соперника нет ходов",
+  "gameNoticeOpponentLastRoll": "Соперник делает последний бросок",
+  "gameHintsOutTitle": "Подсказки закончились",
+  "gameHintsOutText": "Посмотреть ролик и получить подсказку?",
+  "gameVideoFailed": "Ролик не загрузился. Попробуйте позже.",
+  "gameNo": "Нет",
+  "gameWatch": "Смотреть",
+  "gameRateTitle": "Нравится игра?",
+  "gameRateText": "Оценка в {store} очень помогает небольшой студии.",
+  "gameRateNever": "Не спрашивать",
+  "gameRateLater": "Позже",
+  "gameRateRate": "Оценить",
+  "gameRollHistory": "История бросков",
+  "gameTempo": "Темп: {speed}",
+  "@gameTempo": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "gameResign": "Сдаться",
+  "gameResignTitle": "Сдаться?",
+  "gameResignDuo": "{side} сдаются, победа достаётся сопернику.",
+  "@gameResignDuo": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "gameResignText": "Партия засчитается как поражение.",
+  "gameKeepPlaying": "Играть дальше",
+  "gameAbandonTitle": "Начать новую партию?",
+  "gameAbandonText": "Незаконченная партия будет засчитана как поражение.",
+  "gameAbandonDuoText": "Незаконченная партия вдвоём будет удалена.",
+  "gameAbandonConfirm": "Начать новую",
+  "gameAbandonCancel": "Отмена",
+  "gameToMenu": "В меню",
+  "gameClassicPieces": "Классические фигуры",
+  "gameMatchMenu": "Меню партии",
+  "gameNameShort": "{name} · короткие",
+  "@gameNameShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameYou": "Вы",
+  "gameMovePlayed": "Ход сделан. Нажмите «Готово» или отмените",
+  "gamePickPoint": "Выберите пункт",
+  "gameOpponentMoving": "Соперник ходит…",
+  "gameRoll": "Бросить",
+  "gameUndo": "Отменить",
+  "gameHint": "Подсказка",
+  "gameHintDotCount": "Подсказка · {count}",
+  "@gameHintDotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameHintCount": "Подсказка {count}",
+  "@gameHintCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameDone": "Готово",
+  "gameOpeningTitle": "Розыгрыш первого хода",
+  "gameYouFirst": "Вы играете белыми и ходите первым",
+  "gameOpponentFirst": "Соперник играет белыми и ходит первым",
+  "gameDraw": "Ничья",
+  "gameSideWon": "{side} победили!",
+  "@gameSideWon": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "gameWin": "Победа!",
+  "gameLoss": "Поражение",
+  "gameDrawNote": "Очки поровну",
+  "gamePoints": "{count, plural, one{{count} очко} few{{count} очка} many{{count} очков} other{{count} очка}}",
+  "@gamePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameWinStreak": "Серия побед: {count}",
+  "@gameWinStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameTournamentProgress": "Турнир недели: {wins} из {played} (нужно {need})",
+  "@gameTournamentProgress": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "played": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNextGame": "Следующая партия",
+  "gameAnotherGame": "Ещё партия",
+  "gameVariantMove": "{variant} · ход {number}",
+  "@gameVariantMove": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "gameStatusMoving": "ходит…",
+  "gameStatusYourTurn": "ваш ход",
+  "gameRecentRolls": "ПОСЛЕДНИЕ БРОСКИ",
+  "gameBorneOff": "выведено {count} из 15",
+  "@gameBorneOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLeftToPlay": "Осталось сыграть",
+  "gameWaiting": "ждут хода",
+  "gameOpeningReroll": "Бросаем ещё раз…",
+  "gameOpeningTie": "Поровну — перебрасываем",
+  "gameOpeningStart": "Начать партию",
+  "menuTitle": "Шахматы",
+  "menuSubtitle": "с компьютером и вдвоём · без интернета",
+  "menuSettings": "Настройки",
+  "menuFirstTimeTitle": "Впервые в шахматах?",
+  "menuFirstTimeBody": "Обучение на 5 минут, с заданиями на доске",
+  "menuContinueGame": "Продолжить партию",
+  "menuNewGame": "Новая партия",
+  "menuPlay": "Играть",
+  "menuContinueDuo": "Продолжить партию вдвоём",
+  "menuTutorial": "Обучение",
+  "menuTutorialDone": "Пройдено",
+  "menuTutorialLessons": "Уроков: {count}",
+  "@menuTutorialLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuPuzzles": "Задачи",
+  "menuPuzzlesSolved": "Решено: {count}",
+  "@menuPuzzlesSolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuTournament": "Турнир недели",
+  "menuStyles": "Коллекция",
+  "menuStylesCount": "{owned} из {total}",
+  "@menuStylesCount": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "menuStats": "Статистика",
+  "menuRating": "Рейтинг {rating}",
+  "@menuRating": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "menuRules": "Правила",
+  "menuRulesSubtitle": "И словарь терминов",
+  "menuDailyWaiting": "Награда дня {day} из 7 ждёт",
+  "@menuDailyWaiting": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "menuTipOfDay": "Совет дня",
+  "menuTournamentNewWeek": "Новая неделя",
+  "menuTournamentWon": "Выигран",
+  "menuTournamentClaim": "Заберите приз",
+  "menuTournamentFailed": "Не удалось",
+  "menuTournamentProgress": "{wins} из {played}",
+  "@menuTournamentProgress": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "played": {
+        "type": "int"
+      }
+    }
+  },
+  "menuLevelNovice": "Новичок",
+  "menuLevelAmateur": "Любитель",
+  "menuLevelMaster": "Мастер",
+  "menuLevelNoviceAbout": "Часто ошибается. Для первых партий.",
+  "menuLevelAmateurAbout": "Видит простые угрозы. Играет крепко.",
+  "menuLevelMasterAbout": "Играет как сильный разрядник. Поблажек не даёт.",
+  "menuModeLong": "Длинные",
+  "menuModeShort": "Короткие",
+  "menuDuo": "Вдвоём",
+  "menuDuoAbout": "На одном устройстве, по очереди. Без рейтинга.",
+  "playTitle": "Играть",
+  "playSubtitle": "С компьютером или вдвоём, без интернета",
+  "playRating": "Рейтинг",
+  "playStreak": "Серия",
+  "playStart": "Начать партию",
+  "playDuoFirstMove": "Белые ходят первыми. Договоритесь, кто играет белыми",
+  "playFirstMove": "Белые ходят первыми",
+  "playSavedHeader": "НЕЗАКОНЧЕННАЯ ПАРТИЯ",
+  "playSavedMove": "ход {n}",
+  "@playSavedMove": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playSavedLong": "длинные",
+  "playSavedShort": "короткие",
+  "playContinue": "Продолжить",
+  "playDailyTitle": "Награда дня · {day} из 7",
+  "@playDailyTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "playDailyClaimed": "Награда дня получена",
+  "playDailyClaim": "Забрать",
+  "navPlay": "Играть",
+  "navTutorial": "Обучение",
+  "navPuzzles": "Задачи",
+  "navTournament": "Турнир недели",
+  "navStyles": "Коллекция",
+  "navStats": "Статистика",
+  "navRules": "Правила",
+  "navSettings": "Настройки",
+  "navBackToMenu": "В меню",
+  "navToastAchievement": "Достижение: {name}",
+  "@navToastAchievement": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navToastStyle": "Новое в коллекции: {name}",
+  "@navToastStyle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navToastHints": "Подсказки: +{count}",
+  "@navToastHints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tournamentTitle": "Турнир недели",
+  "tournamentAbout": "Пять партий против «Мастера». Выиграйте три и получите награду в коллекцию: за первый турнир доску «Янтарь», за следующий салют победы. Когда всё это уже открыто, наградой будут пять подсказок.",
+  "tournamentDaysLeft": "До конца недели: {count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@tournamentDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tournamentClaim": "Забрать приз",
+  "tournamentWon": "Турнир выигран. Новый — с понедельника.",
+  "tournamentLost": "В этот раз не вышло. Новый турнир — с понедельника.",
+  "tournamentContinue": "Продолжить партию",
+  "tournamentGameOf": "Партия {n} из {total}",
+  "@tournamentGameOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tournamentNote": "Турнир не мешает обычной игре: незаконченная обычная партия дождётся вас в меню.",
+  "statsTitle": "Статистика",
+  "statsRating": "Рейтинг",
+  "statsGames": "Партий",
+  "statsWinRate": "Побед",
+  "statsStreak": "Серия",
+  "statsBestStreak": "Лучшая серия",
+  "statsHints": "Подсказок",
+  "statsByLevel": "По уровням",
+  "statsWins": "побед",
+  "statsLosses": "пораж.",
+  "statsMars": "матов",
+  "statsPoints": "очки",
+  "statsDraws": "ничьи",
+  "statsAchievements": "Достижения · {earned} из {total}",
+  "@statsAchievements": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSecret": "Секретное достижение",
+  "statsSecretHint": "Откроется само",
+  "settingsTitle": "Настройки",
+  "settingsGroupGame": "Партия",
+  "settingsGroupLook": "Звук и вид",
+  "settingsGroupAbout": "О приложении",
+  "settingsAnimationSpeed": "Темп анимаций",
+  "settingsAutoConfirm": "Передавать ход сразу",
+  "settingsAutoConfirmHint": "Без кнопки «Готово». Переиграть ход будет нельзя.",
+  "settingsShowLastMove": "Подсвечивать последний ход",
+  "settingsPipCountHint": "Сколько осталось пройти каждому",
+  "settingsHeadDoublesHint": "6-6, 4-4 и 3-3 на самом первом броске",
+  "settingsHeadDoubles33": "Включая 3-3",
+  "settingsHeadDoubles33Hint": "По некоторым правилам исключение только для 6-6 и 4-4",
+  "settingsBlockRule": "Запрет забора",
+  "settingsBlockEachStep": "Запрет забора на каждом шаге",
+  "settingsBlockEachStepHint": "Запрещённый блок нельзя строить даже на промежуточном шаге хода",
+  "settingsLastRoll": "Право последнего броска",
+  "settingsLastRollHint": "По правилам Федерации. Возможна ничья",
+  "settingsRulesLink": "Правила игры",
+  "settingsRulesNextGame": "Изменения правил действуют со следующей партии.",
+  "settingsLanguage": "Язык",
+  "settingsLanguageSystem": "Как в системе",
+  "settingsSound": "Звуки",
+  "settingsHaptics": "Вибрация",
+  "settingsReduceMotion": "Уменьшить движение",
+  "settingsReduceMotionHint": "Короче анимации, без дуг и частиц",
+  "settingsLargeUi": "Крупный интерфейс",
+  "settingsLargeUiHint": "Кнопки и текст крупнее",
+  "settingsAnalytics": "Анонимная статистика",
+  "settingsAnalyticsHint": "Помогает понять, что улучшить. Без имени и переписки.",
+  "settingsRateApp": "Оценить в {store}",
+  "settingsPrivacyPolicy": "Политика конфиденциальности",
+  "settingsWriteUs": "Написать разработчику",
+  "settingsEmailCopied": "Адрес скопирован",
+  "settingsLicenses": "Лицензии",
+  "settingsVersion": "Версия",
+  "settingsNoMoney": "Игра без денег: ставок и денежных призов нет.",
+  "settingsSecretOn": "Готово",
+  "settingsSecretOff": "Отменено",
+  "rulesTitle": "Правила",
+  "rulesTabRules": "Правила",
+  "rulesTabGlossary": "Словарь",
+  "rulesSearch": "Найти термин",
+  "rulesNothingFound": "Ничего не нашлось",
+  "rulesScopeLong": "длинные",
+  "rulesScopeShort": "короткие",
+  "settingsNotifications": "Напоминания",
+  "settingsNotificationsHint": "Награда дня, турнир недели и незаконченная партия. Не чаще раза в день.",
+  "settingsNotificationsDenied": "Уведомления запрещены в настройках системы",
+  "notifChannelName": "Напоминания",
+  "notifChannelDescription": "Награда дня, турнир недели и незаконченные партии",
+  "remindDailyTitle": "Награда дня ждёт",
+  "remindDailyBody": "Сегодня {day}-й день серии. Загляните, чтобы неделя не началась заново.",
+  "@remindDailyBody": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "remindTournamentTitle": "Турнир недели заканчивается",
+  "remindTournamentBody": "{wins, plural, one{Нужна ещё {wins} победа} few{Нужно ещё {wins} победы} many{Нужно ещё {wins} побед} other{Нужно ещё {wins} победы}}, партий осталось: {games}. Сегодня последний день.",
+  "@remindTournamentBody": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "remindUnfinishedTitle": "Партия ждёт",
+  "remindUnfinishedBody": "Вы остановились на середине. Доиграем?",
+  "remindComebackTitle": "Фигуры заскучали",
+  "remindComebackBody": "Сыграйте партию — «Мастер» давно не проигрывал.",
+  "gameNoticeCheck": "Шах!",
+  "gameNoticeOpponentCheck": "Шах сопернику",
+  "gameNoticeMustAnswerCheck": "Король под шахом — сначала защитите его",
+  "gamePickPiece": "Выберите фигуру",
+  "gamePickSquare": "Куда пойти?",
+  "gameMoves": "Ходы партии",
+  "gameNoMovesYet": "Ходов пока нет",
+  "gamePromoteTitle": "Пешка становится…",
+  "gameWinMate": "Мат! Победа",
+  "gameWinResign": "Соперник сдался",
+  "gameLossMate": "Мат. Поражение",
+  "gameDrawStalemate": "Пат — ничья",
+  "gameDrawRepetition": "Позиция повторилась трижды — ничья",
+  "gameDrawFifty": "50 ходов без взятий — ничья",
+  "gameDrawMaterial": "Мата не поставить — ничья",
+  "gameVariantChess": "Шахматы",
+  "gameYouPlayWhite": "Вы играете белыми",
+  "gameYouPlayBlack": "Вы играете чёрными",
+  "drawPick": "Под одной карточкой белая пешка, под другой чёрная. Откройте любую.",
+  "drawWhite": "Белая! Вы играете белыми и ходите первым.",
+  "drawBlack": "Чёрная. Вы играете чёрными, первым ходит соперник.",
+  "drawPlay": "Играть",
+  "drawLeft": "Левая карточка",
+  "drawRight": "Правая карточка",
+  "menuSideWhite": "Белыми",
+  "menuSideRandom": "Жребий",
+  "menuSideBlack": "Чёрными",
+  "menuSideWhiteAbout": "Вы ходите первыми.",
+  "menuSideRandomAbout": "Перед партией — жребий: откройте карточку с пешкой.",
+  "menuSideBlackAbout": "Компьютер ходит первым.",
+  "settingsCoordinates": "Буквы и цифры на доске",
+  "settingsBattle": "Анимация боя",
+  "settingsBattleHint": "Армии персонажей: при взятии — схватка над доской",
+  "settingsGroupRules": "Правила",
+  "collectionTabPacks": "Наборы",
+  "collectionUnlockStore": "Набор оформления",
+  "collectionUnlockPack": "Входит в набор «{name}»",
+  "@collectionUnlockPack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packChosen": "Выбран",
+  "packModified": "изменён",
+  "packApply": "Выбрать набор",
+  "packRestore": "Вернуть набор",
+  "packWatch": "Ролик {done} из {need}",
+  "@packWatch": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "packIncludes": "В набор входит",
+  "packSoon": "Скоро новый набор",
+  "packOwned": "Открыт",
+  "packTitle": "Набор",
+  "rulesNotationTitle": "Запись ходов",
+  "rulesNotationIntro": "Так ходы записаны в списке ходов партии. Буква — фигура, потом поле, куда она пошла; номер — пара ходов белых и чёрных.",
+  "stickersNardyText": "Любишь ставить мат? Попробуй Нарды — там тоже всё решает расчёт, а кубики добавляют азарта.",
+  "stickersNardyOpen": "Нарды в RuStore",
+  "settingsNardy": "Нарды",
+  "settingsNardyHint": "Наша вторая игра — в RuStore",
+  "packFree": "Бесплатно",
+  "packFreeOpen": "Открыть бесплатно",
+  "@settingsRateApp": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "@gameRateText": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "packOpen": "Открыть",
+  "settingsDragAssist": "Фигура в руке",
+  "settingsDragAssistHint": "Как видно клетку под пальцем при перетаскивании",
+  "settingsDragLoupe": "Лупа",
+  "settingsDragLift": "Над пальцем",
+  "settingsDragOff": "Обычно",
+  "stickersShumokOpenAppStore": "Шумок в App Store",
+  "gameUndoCount": "Отменить · {count}",
+  "gameUndoOutTitle": "Бесплатные отмены закончились",
+  "gameUndoOutText": "Посмотреть короткий ролик, чтобы взять ход назад?",
+  "@gameUndoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSourceCode": "Исходный код",
+  "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess"
+}

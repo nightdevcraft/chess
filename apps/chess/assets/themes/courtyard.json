@@ -1,0 +1,65 @@
+{
+  "id": "courtyard",
+  "name": "Сукно",
+  "nameEn": "Felt",
+  "dark": false,
+  "background": "#EFE3CC",
+  "surface": "#F7EEDD",
+  "text": "#2B1D12",
+  "textMuted": "#6B5644",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#5C3A21",
+      "#744A2B",
+      "#4A2E1A"
+    ]
+  },
+  "field": {
+    "kind": "stripes",
+    "colors": [
+      "#EAD6B0",
+      "#E2CBA0"
+    ]
+  },
+  "pointA": "#7A4A2A",
+  "pointB": "#8E9A5B",
+  "bar": "#4A2E1A",
+  "squareLight": "#95BD87",
+  "squareDark": "#305740",
+  "lightChecker": {
+    "kind": "bone",
+    "colors": [
+      "#FBF4E6",
+      "#CDB894"
+    ],
+    "rim": "#B89E74",
+    "rings": 2
+  },
+  "darkChecker": {
+    "kind": "cherry",
+    "colors": [
+      "#8A3B2A",
+      "#3A120B"
+    ],
+    "rim": "#B0624C",
+    "rings": 2
+  },
+  "dice": {
+    "face": "#F6EBD6",
+    "faceOpacity": 1.0,
+    "pip": "#2B1D12",
+    "edge": "#5C3A21"
+  },
+  "accent": "#F2A93B",
+  "accentText": "#7A3E0E",
+  "button": "#6A2517",
+  "onButton": "#FBF4E6",
+  "landing": "dust",
+  "particles": [
+    "#CDB894",
+    "#8E9A5B",
+    "#F2A93B"
+  ],
+  "texture": "assets/boards/courtyard.webp"
+}

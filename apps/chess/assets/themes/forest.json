@@ -1,0 +1,70 @@
+{
+  "id": "forest",
+  "name": "Лесная поляна",
+  "nameEn": "Forest glade",
+  "dark": true,
+  "background": "#0C1A17",
+  "surface": "#122822",
+  "text": "#E4F3EA",
+  "textMuted": "#9CC4B0",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#3B2A1C",
+      "#4C3724",
+      "#22180F"
+    ],
+    "stroke": "#9FE0BC"
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#1E4D35",
+      "#2A6346",
+      "#173D2A"
+    ]
+  },
+  "pointA": "#E9DCC0",
+  "pointB": "#7B2D26",
+  "bar": "#37210F",
+  "squareLight": "#B5BEB0",
+  "squareDark": "#1C1D18",
+  "lightChecker": {
+    "kind": "bone",
+    "colors": [
+      "#FFF9EE",
+      "#E4D6BC"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#3B3B3B",
+      "#0B0B0B"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "dice": {
+    "face": "#FFF9EE",
+    "faceOpacity": 1.0,
+    "pip": "#1A1A1A",
+    "edge": "#CDB891"
+  },
+  "accent": "#9FE0BC",
+  "accentText": "#9FE0BC",
+  "button": "#3E8A62",
+  "onButton": "#F2FFF6",
+  "landing": "ring",
+  "particles": [
+    "#CFF5DD",
+    "#9FE0BC",
+    "#E6FF96"
+  ],
+  "texture": "assets/boards/forest.webp",
+  "backdrop": "assets/backdrops/forest.webp",
+  "backdropFx": "leaves",
+  "headFont": "MarckScript"
+}

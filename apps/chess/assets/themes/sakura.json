@@ -1,0 +1,63 @@
+{
+  "id": "sakura",
+  "name": "Газетная",
+  "nameEn": "Newspaper",
+  "dark": false,
+  "background": "#F1EFE8",
+  "surface": "#FBFAF6",
+  "text": "#1A1A1E",
+  "textMuted": "#66666E",
+  "frame": {
+    "kind": "solid",
+    "colors": [
+      "#2A2A2E",
+      "#1A1A1E"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#FBFAF6"
+    ]
+  },
+  "pointA": "#2A2A2E",
+  "pointB": "#C0392B",
+  "bar": "#1A1A1E",
+  "squareLight": "#F3F0E8",
+  "squareDark": "#C2C0BA",
+  "lightChecker": {
+    "kind": "glaze",
+    "colors": [
+      "#FFFFFF",
+      "#F3D9E0"
+    ],
+    "rim": "#E8A3B6",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "cherry",
+    "colors": [
+      "#9E3A55",
+      "#4A1526"
+    ],
+    "rim": "#F0B8C8",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#FFFFFF",
+    "faceOpacity": 1.0,
+    "pip": "#9E3A55",
+    "edge": "#E8A3B6"
+  },
+  "accent": "#C0392B",
+  "accentText": "#9A2A1F",
+  "button": "#1A1A1E",
+  "onButton": "#FBFAF6",
+  "landing": "ring",
+  "particles": [
+    "#1A1A1E",
+    "#C0392B",
+    "#F3F0E8"
+  ],
+  "texture": "assets/boards/sakura.webp"
+}

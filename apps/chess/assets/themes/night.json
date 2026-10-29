@@ -1,0 +1,62 @@
+{
+  "id": "night",
+  "name": "Ночь",
+  "nameEn": "Night",
+  "dark": true,
+  "background": "#0D1224",
+  "surface": "#151B33",
+  "text": "#E9ECF5",
+  "textMuted": "#9AA3C0",
+  "frame": {
+    "kind": "solid",
+    "colors": [
+      "#1A2140",
+      "#232B52"
+    ]
+  },
+  "field": {
+    "kind": "solid",
+    "colors": [
+      "#121833"
+    ]
+  },
+  "pointA": "#28315C",
+  "pointB": "#9C7B4B",
+  "bar": "#0D1224",
+  "squareLight": "#8790B5",
+  "squareDark": "#3B4573",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#C9BFAE"
+    ],
+    "rim": "#E8E1D2",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#4A5578",
+      "#0A0D18"
+    ],
+    "rim": "#5B7BD5",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#2A3566",
+    "faceOpacity": 0.92,
+    "pip": "#F2B35B",
+    "edge": "#8FA2D8"
+  },
+  "accent": "#F2B35B",
+  "accentText": "#F2B35B",
+  "button": "#F2B35B",
+  "onButton": "#1A1405",
+  "landing": "flash",
+  "particles": [
+    "#F2B35B",
+    "#FFE2B0",
+    "#8FA2D8"
+  ]
+}

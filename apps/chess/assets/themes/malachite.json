@@ -1,0 +1,65 @@
+{
+  "id": "malachite",
+  "name": "Малахит",
+  "nameEn": "Malachite",
+  "dark": true,
+  "background": "#06201A",
+  "surface": "#0C2E25",
+  "text": "#E3F5EE",
+  "textMuted": "#8FBDAE",
+  "frame": {
+    "kind": "marble",
+    "colors": [
+      "#0E3B2F",
+      "#1F6B55"
+    ],
+    "stroke": "#C9A55A"
+  },
+  "field": {
+    "kind": "marble",
+    "colors": [
+      "#0B3328",
+      "#155446"
+    ]
+  },
+  "pointA": "#1C5C4A",
+  "pointB": "#C9A55A",
+  "bar": "#06201A",
+  "squareLight": "#B9D4B8",
+  "squareDark": "#185B35",
+  "lightChecker": {
+    "kind": "pearl",
+    "colors": [
+      "#FFFFFF",
+      "#D8E6DF"
+    ],
+    "rim": "#C9A55A",
+    "rings": 0
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#2F5A4E",
+      "#04140F"
+    ],
+    "rim": "#C9A55A",
+    "rings": 0
+  },
+  "dice": {
+    "face": "#0E3B2F",
+    "faceOpacity": 0.95,
+    "pip": "#E7C77A",
+    "edge": "#C9A55A"
+  },
+  "accent": "#E7C77A",
+  "accentText": "#E7C77A",
+  "button": "#E7C77A",
+  "onButton": "#1A1405",
+  "landing": "ring",
+  "particles": [
+    "#E7C77A",
+    "#8FE3C3",
+    "#FFFFFF"
+  ],
+  "texture": "assets/boards/malachite.webp"
+}

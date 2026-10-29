@@ -1,0 +1,10 @@
+name: chess_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - apps/chess
+  - packages/chess_engine
+  - tools/sim

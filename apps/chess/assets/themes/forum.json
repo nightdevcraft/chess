@@ -1,0 +1,70 @@
+{
+  "id": "forum",
+  "name": "Форум",
+  "nameEn": "Forum",
+  "dark": true,
+  "background": "#24170E",
+  "surface": "#3A2414",
+  "text": "#F6E7C8",
+  "textMuted": "#CDAE80",
+  "frame": {
+    "kind": "wood",
+    "colors": [
+      "#6B4524",
+      "#83552C",
+      "#4A2D15"
+    ],
+    "stroke": "#D49A45"
+  },
+  "field": {
+    "kind": "speckle",
+    "colors": [
+      "#1E4D35",
+      "#2A6346",
+      "#173D2A"
+    ]
+  },
+  "pointA": "#E9DCC0",
+  "pointB": "#7B2D26",
+  "bar": "#37210F",
+  "squareLight": "#E9D8BB",
+  "squareDark": "#651F38",
+  "lightChecker": {
+    "kind": "bone",
+    "colors": [
+      "#FFF9EE",
+      "#E4D6BC"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "darkChecker": {
+    "kind": "obsidian",
+    "colors": [
+      "#3B3B3B",
+      "#0B0B0B"
+    ],
+    "rim": "#CDB891",
+    "rings": 1
+  },
+  "dice": {
+    "face": "#FFF9EE",
+    "faceOpacity": 1.0,
+    "pip": "#1A1A1A",
+    "edge": "#CDB891"
+  },
+  "accent": "#D49A45",
+  "accentText": "#E8B76A",
+  "button": "#C2802F",
+  "onButton": "#241509",
+  "landing": "ring",
+  "particles": [
+    "#F2D49A",
+    "#D49A45",
+    "#FFF1D6"
+  ],
+  "texture": "assets/boards/forum.webp",
+  "backdrop": "assets/backdrops/forum.webp",
+  "backdropFx": "dust",
+  "headFont": "Forum"
+}
