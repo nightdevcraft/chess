@@ -1,0 +1,4 @@
+/* Name in Finder, the Dock and the menu bar (English). */
+"CFBundleDisplayName" = "Chess";
+"CFBundleName" = "Chess";
+"NSHumanReadableCopyright" = "© 2026 NightDevCraft";

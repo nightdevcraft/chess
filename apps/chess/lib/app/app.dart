@@ -7,7 +7,9 @@ import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/app_shell.dart';
 import 'package:chess/app/orientation_policy.dart';
 import 'package:chess/app/theme.dart';
+import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/feedback/feedback.dart';
+import 'package:chess/core/platform/app_menu.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -30,10 +32,14 @@ class ChessApp extends ConsumerStatefulWidget {
 }
 
 class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver {
+  /// macOS: «Настройки…» (⌘,) в меню приложения открывает раздел настроек.
+  late final AppMenuCommands _menu = AppMenuCommands(ref.read(appConfigProvider));
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _menu.listen(onSettings: () => _delegate.goBranch(AppBranch.settings));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _resetSecret(ref.read(remoteConfigProvider).app);
     });
@@ -84,6 +90,7 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _menu.dispose();
     _metricsSettle?.cancel();
     _delegate.dispose();
     super.dispose();

@@ -1,0 +1,40 @@
+// Mac App Store, English. Name and subtitle are shared with iOS (one record).
+// No ads on the Mac and the packs are open: no word about ads here.
+// Check: cd apps/chess && dart run tool/check_store_texts.dart
+
+=== promo ===
+Chess against the computer and for two: lessons, 200 puzzles, armies of Rome and the Forest.
+
+=== description ===
+Classic chess you'll enjoy playing every day — against the computer, with a friend on one Mac, and with no internet.
+
+♟ Play against the computer
+Three difficulty levels — from beginner to confident player. Hints show a strong move, and undo helps you fix a mistake.
+
+👥 Two players on one device
+Sit down together at one Mac and take turns.
+
+🎓 Learn from scratch
+10 lessons on a live board: how the pieces move, castling, check and mate. Stuck? A pointing finger shows the right move.
+
+🧩 200 chess puzzles
+Mate in 1, 2 and 3 moves and winning material. Solve them in order and track your progress.
+
+⚔️ Armies of Rome and the Forest
+Play Romans against barbarians or elves against orcs — with a battle animation on every capture.
+
+🎨 Boards, pieces and move trails
+16 boards — marble, malachite, wood, glass and more. Unlocked by wins, puzzles and daily streaks.
+
+🎁 Stickers with heroes
+Collect stickers and send them to friends on Telegram.
+
+No sign-up. Playing against the computer works offline.
+
+This is a game without money, bets or prizes: there are no payments or purchases.
+
+=== keywords ===
+offline,no internet,puzzles,mate in 2,beginners,kids,board game,logic,strategy,training
+
+=== whatsnew ===
+First release on the Mac App Store.

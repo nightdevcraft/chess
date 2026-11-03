@@ -1,0 +1,44 @@
+App Review notes — Chess (iOS and macOS)
+
+No account is needed. The game works fully offline: classic chess against
+the computer or with a friend on one device, a tutorial and chess puzzles.
+There is no money in the game: no bets, no prizes, no in-app purchases.
+
+ADS (Yandex Mobile Ads, iOS only)
+- Interstitial: only between games, after the result screen is closed, and
+  limited by frequency rules (not in the first minutes after launch, not after
+  every game). Never during a game.
+- Rewarded video: only when the player taps a button, for a reward:
+  a hint or a take-back during a game (after the free ones are used up),
+  a board/piece style in the Collection, or a themed pack in Collection -> Packs.
+- Banner: only on the Tutorial list, Puzzles and Statistics screens.
+- No ads when the app is opened or returns from the background.
+
+APP TRACKING TRANSPARENCY
+The system ATT prompt is shown right before the first ad is shown (the first
+rewarded video or the first interstitial), not at launch. The reward is given
+whatever the player answers, and the game works the same either way.
+
+HOW TO SEE A REWARDED VIDEO QUICKLY
+Open Collection (main menu or sidebar) -> tap any locked style marked
+"Watch video" -> the ATT prompt appears once -> the video plays -> the style
+is unlocked. Themed packs (Collection -> Packs, e.g. "Rome") are unlocked by
+several such videos; the progress is shown on the pack card.
+
+TWO PLAYERS MODE
+Play -> "Two players": two people take turns on one device. This mode has no
+ads at all.
+
+MAC
+The Mac version has no ads and collects no data: no ad SDK and no analytics
+are called. All packs and styles that are unlocked by videos on iOS are free
+on the Mac. "Settings…" (Cmd+,) in the app menu opens the settings.
+
+ENGINE
+The computer opponent is Stockfish (GPLv3), built into the app; the app's own
+source code is published under GPLv3 (link in Settings).
+
+IN-APP PURCHASES
+None.
+
+Contact: nightdevcraft@yandex.ru

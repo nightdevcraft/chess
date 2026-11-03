@@ -18,3 +18,10 @@
 - Info.plist: локализации, ориентации с перевёрнутым портретом, `InfoPlist.strings` ru/en, `PrivacyInfo.xcprivacy`, SKAdNetwork по списку Яндекса (`tool/update_skadnetwork.sh`), ambient-аудиосессия, экран запуска.
 - `tool/build_release.sh <rustore|appstore|mac> [--allow-demo|--no-sign]`.
 - Тест: матрица флаг × платформа (`test/app_env_test.dart`).
+
+## Виток 3. macOS и выпуск без деплоя
+- `macos/` уже есть, Stockfish собирается. Песочница: в Release только `network.client` (удалённый конфиг).
+- `PRODUCT_NAME = Chess`, имя «Шахматы»/«Chess» через `InfoPlist.strings` + `LSHasLocalizedDisplayName`; меню из Нард (ru `MainMenu.strings`, «Настройки…» ⌘, → раздел настроек), без вкладок окна.
+- На Mac скрыть «Анонимную статистику» и «Вибрацию»; `PrivacyInfo.xcprivacy` без сбора данных; минимальный размер окна — по эталонам `test/golden/apple_test.dart`.
+- `ExportOptions.plist` iOS/macOS, `tool/archive_release.sh`, задачи «📦» в `.vscode/tasks.json`.
+- `docs/apple/store/`: тексты ru/en для iOS и Mac, `tool/check_store_texts.dart`, анкета приватности, возрастной рейтинг, заметки для ревью, `PUBLISHING.md`. Политика — дописать `docs/privacy/index.html`.

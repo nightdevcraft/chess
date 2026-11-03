@@ -85,12 +85,13 @@ Widget app(
   String lang = 'ru',
   PieceArt? army,
   ui.Image? texture,
+  AppConfig? config,
 }) {
   final themes = loadThemes();
   final store = kv ?? MemoryKvStore();
   return ProviderScope(
     overrides: [
-      appConfigProvider.overrideWithValue(_config),
+      appConfigProvider.overrideWithValue(config ?? _config),
       kvStoreProvider.overrideWithValue(store),
       themesProvider.overrideWithValue(themes),
       // В тестах нет нативной стороны just_audio.
@@ -121,9 +122,9 @@ Widget app(
 }
 
 /// Приложение целиком — с шеллом, боковой панелью и маршрутами.
-Widget shell({KvStore? kv, String lang = 'ru'}) => ProviderScope(
+Widget shell({KvStore? kv, String lang = 'ru', AppConfig? config}) => ProviderScope(
       overrides: [
-        appConfigProvider.overrideWithValue(_config),
+        appConfigProvider.overrideWithValue(config ?? _config),
         kvStoreProvider.overrideWithValue((kv ?? MemoryKvStore())..put('core.locale', lang)),
         themesProvider.overrideWithValue(loadThemes()),
         soundPlayerProvider.overrideWithValue(const NoSound()),

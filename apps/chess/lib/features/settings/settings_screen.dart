@@ -137,7 +137,9 @@ class SettingsScreen extends ConsumerWidget {
           await ref.read(remindersProvider)();
         },
       ),
-      SwitchListTile(title: Text(l.settingsHaptics), value: c.hapticsEnabled, onChanged: cn.setHapticsEnabled),
+      // На Mac вибромотора нет — переключатель ничего бы не делал.
+      if (config.distribution.id != 'mac')
+        SwitchListTile(title: Text(l.settingsHaptics), value: c.hapticsEnabled, onChanged: cn.setHapticsEnabled),
       SwitchListTile(
         title: Text(l.settingsReduceMotion),
         subtitle: Text(l.settingsReduceMotionHint),
@@ -152,12 +154,15 @@ class SettingsScreen extends ConsumerWidget {
       ),
     ];
     final about = <Widget>[
-      SwitchListTile(
-        title: Text(l.settingsAnalytics),
-        subtitle: Text(l.settingsAnalyticsHint),
-        value: c.analyticsEnabled,
-        onChanged: cn.setAnalyticsEnabled,
-      ),
+      // На Mac метрики нет вовсе (Distribution: macOS бесплатна, данные не
+      // собираются) — переключать нечего.
+      if (config.distribution.id != 'mac')
+        SwitchListTile(
+          title: Text(l.settingsAnalytics),
+          subtitle: Text(l.settingsAnalyticsHint),
+          value: c.analyticsEnabled,
+          onChanged: cn.setAnalyticsEnabled,
+        ),
       // На Apple — форма отзыва в App Store; пока id приложения нет, пункта нет.
       if (config.rateUrl.isNotEmpty)
         ListTile(

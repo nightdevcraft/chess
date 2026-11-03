@@ -1,0 +1,4 @@
+/* Имя в Finder, Dock и строке меню (русский). */
+"CFBundleDisplayName" = "Шахматы";
+"CFBundleName" = "Шахматы";
+"NSHumanReadableCopyright" = "© 2026 NightDevCraft";

@@ -1000,8 +1000,14 @@ const _resizeWindow = Duration(milliseconds: 250);
 Object? _lastMissLook;
 DateTime _lastMissAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+/// Часы окна ресайза. В приложении — настенные; тесты подставляют свои
+/// (время теста), чтобы выбор между кэшем и прямой отрисовкой не зависел от
+/// скорости машины.
+@visibleForTesting
+DateTime Function() debugBoardClock = DateTime.now;
+
 bool _resizing(Object look) {
-  final now = DateTime.now();
+  final now = debugBoardClock();
   final resizing = look == _lastMissLook && now.difference(_lastMissAt) < _resizeWindow;
   _lastMissLook = look;
   _lastMissAt = now;
