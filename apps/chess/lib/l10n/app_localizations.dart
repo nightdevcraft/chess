@@ -656,36 +656,6 @@ abstract class AppLocalizations {
   /// **'Смотреть'**
   String get gameWatch;
 
-  /// No description provided for @gameRateTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нравится игра?'**
-  String get gameRateTitle;
-
-  /// No description provided for @gameRateText.
-  ///
-  /// In ru, this message translates to:
-  /// **'Оценка в {store} очень помогает небольшой студии.'**
-  String gameRateText(String store);
-
-  /// No description provided for @gameRateNever.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не спрашивать'**
-  String get gameRateNever;
-
-  /// No description provided for @gameRateLater.
-  ///
-  /// In ru, this message translates to:
-  /// **'Позже'**
-  String get gameRateLater;
-
-  /// No description provided for @gameRateRate.
-  ///
-  /// In ru, this message translates to:
-  /// **'Оценить'**
-  String get gameRateRate;
-
   /// No description provided for @gameRollHistory.
   ///
   /// In ru, this message translates to:

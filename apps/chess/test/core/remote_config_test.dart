@@ -10,7 +10,6 @@ void main() {
   "version": 1,
   "ads": {
     "interstitial": {"minIntervalSec": 240, "firstAfterGames": 2, "maxPerSession": 5},
-    "appOpen": {"enabled": false},
     "banner": false
   },
   "app": {"dailyRewardDays": 7}
@@ -18,7 +17,6 @@ void main() {
     expect(c.interstitial.minInterval, const Duration(seconds: 240));
     expect(c.interstitial.firstAfterGames, 2);
     expect(c.interstitial.maxPerSession, 5);
-    expect(c.appOpen.enabled, isFalse);
     expect(c.bannerEnabled, isFalse);
     expect(c.app['dailyRewardDays'], 7);
   });

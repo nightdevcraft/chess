@@ -65,24 +65,6 @@ final class InterstitialRules {
   }
 }
 
-final class AppOpenRules {
-  const AppOpenRules({this.enabled = true, this.skipFirstLaunches = 2});
-
-  final bool enabled;
-
-  /// Первые запуски без рекламы: человек ещё знакомится с игрой.
-  final int skipFirstLaunches;
-
-  factory AppOpenRules.fromJson(Object? json) {
-    const d = AppOpenRules();
-    if (json is! Map) return d;
-    return AppOpenRules(
-      enabled: _bool(json['enabled']) ?? d.enabled,
-      skipFirstLaunches: _int(json['skipFirstLaunches']) ?? d.skipFirstLaunches,
-    );
-  }
-}
-
 bool? _bool(Object? v) => v is bool ? v : null;
 
 int? _int(Object? v) => v is int && v >= 0 ? v : null;

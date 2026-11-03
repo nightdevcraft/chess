@@ -390,23 +390,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gameWatch => 'Смотреть';
 
   @override
-  String get gameRateTitle => 'Нравится игра?';
-
-  @override
-  String gameRateText(String store) {
-    return 'Оценка в $store очень помогает небольшой студии.';
-  }
-
-  @override
-  String get gameRateNever => 'Не спрашивать';
-
-  @override
-  String get gameRateLater => 'Позже';
-
-  @override
-  String get gameRateRate => 'Оценить';
-
-  @override
   String get gameRollHistory => 'История бросков';
 
   @override

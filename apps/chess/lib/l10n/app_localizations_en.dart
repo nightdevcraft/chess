@@ -374,23 +374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameWatch => 'Watch';
 
   @override
-  String get gameRateTitle => 'Enjoying the game?';
-
-  @override
-  String gameRateText(String store) {
-    return 'A rating on $store really helps a small studio.';
-  }
-
-  @override
-  String get gameRateNever => 'Don\'t ask again';
-
-  @override
-  String get gameRateLater => 'Later';
-
-  @override
-  String get gameRateRate => 'Rate';
-
-  @override
   String get gameRollHistory => 'Roll history';
 
   @override

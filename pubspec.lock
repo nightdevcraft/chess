@@ -13,10 +13,18 @@ packages:
     dependency: transitive
     description:
       name: adaptive_nav
-      sha256: cdffbd815ce6ceaa58a27ec7c68b291ff8e845468a331275f482d6ce72f65a26
+      sha256: cc82446491a77b796581e93a0ce79357aa62615e4de778da98def9b75c56d1ff
       url: "https://pub.dev"
     source: hosted
-    version: "0.13.0"
+    version: "0.15.1"
+  adaptive_nav_ios:
+    dependency: transitive
+    description:
+      name: adaptive_nav_ios
+      sha256: b3e1815e24ee02669c3e5d5d63d4fecc607366f1411f9773270a07eec86187f3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   analyzer:
     dependency: transitive
     description:
@@ -304,6 +312,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.3"
+  flutter_rustore_review:
+    dependency: transitive
+    description:
+      name: flutter_rustore_review
+      sha256: "77f7affdb96dd534116894af9dca7456f879b09dfbb8c41f62bacbf72d649307"
+      url: "https://pub.dev"
+    source: hosted
+    version: "10.5.4"
   flutter_test:
     dependency: transitive
     description: flutter

@@ -112,8 +112,8 @@ class DevEventTile extends ConsumerWidget {
   };
 }
 
-/// Дев-инструмент: окно «Нравится игра?», как после победы. Ответ не
-/// запоминается — настоящая просьба об оценке придёт как обычно.
+/// Дев-инструмент: форма оценки, как после победы. Показ не запоминается —
+/// настоящая просьба об оценке придёт как обычно.
 class DevRateTile extends ConsumerWidget {
   const DevRateTile({super.key});
 
@@ -121,8 +121,8 @@ class DevRateTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ListTile(
       leading: const Icon(Icons.bug_report_outlined),
-      title: const Text('DEV: окно «Оценить приложение»'),
-      onTap: () => askRate(context, ref, record: false),
+      title: const Text('DEV: форма оценки'),
+      onTap: () => askRate(ref, record: false),
     );
   }
 }

@@ -224,11 +224,6 @@
   "gameVideoFailed": "Ролик не загрузился. Попробуйте позже.",
   "gameNo": "Нет",
   "gameWatch": "Смотреть",
-  "gameRateTitle": "Нравится игра?",
-  "gameRateText": "Оценка в {store} очень помогает небольшой студии.",
-  "gameRateNever": "Не спрашивать",
-  "gameRateLater": "Позже",
-  "gameRateRate": "Оценить",
   "gameRollHistory": "История бросков",
   "gameTempo": "Темп: {speed}",
   "@gameTempo": {
@@ -711,13 +706,6 @@
   "packFree": "Бесплатно",
   "packFreeOpen": "Открыть бесплатно",
   "@settingsRateApp": {
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
-  "@gameRateText": {
     "placeholders": {
       "store": {
         "type": "String"

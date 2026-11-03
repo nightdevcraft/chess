@@ -15,7 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///   "version": 1,
 ///   "ads": {
 ///     "interstitial": {"minIntervalSec": 210, "firstAfterGames": 1},
-///     "appOpen": {"enabled": true, "skipFirstLaunches": 2},
 ///     "banner": true
 ///   },
 ///   "app": { ... }   // всё, что относится к конкретной игре
@@ -24,13 +23,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final class RemoteConfig {
   const RemoteConfig({
     this.interstitial = const InterstitialRules(),
-    this.appOpen = const AppOpenRules(),
     this.bannerEnabled = true,
     this.app = const {},
   });
 
   final InterstitialRules interstitial;
-  final AppOpenRules appOpen;
   final bool bannerEnabled;
 
   /// Раздел конкретной игры: награды, турниры, новые темы. Разбирает
@@ -50,7 +47,6 @@ final class RemoteConfig {
       final app = json['app'];
       return RemoteConfig(
         interstitial: InterstitialRules.fromJson(adsMap['interstitial']),
-        appOpen: AppOpenRules.fromJson(adsMap['appOpen']),
         bannerEnabled: adsMap['banner'] is bool ? adsMap['banner'] as bool : true,
         app: app is Map ? app.cast<String, Object?>() : const {},
       );

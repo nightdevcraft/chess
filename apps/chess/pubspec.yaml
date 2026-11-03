@@ -16,7 +16,9 @@ dependencies:
 
   flutter_riverpod: ^3.1.0
   # Навигация: стек на телефоне, боковая панель на планшете и macOS.
-  adaptive_nav: ^0.13.0
+  adaptive_nav: ^0.15.1
+  # iPhone Duo: сторона системной колонки, статус и сгиб — из UIKit.
+  adaptive_nav_ios: ^0.1.1
 
   hive_ce: ^2.19.0
   just_audio: ^0.10.5
@@ -38,6 +40,8 @@ dependencies:
   stockfish_chess_engine: ^0.8.2
   path_drawing: ^1.0.1
   app_tracking_transparency: ^2.0.7
+  # Форма оценки RuStore после победы (Android).
+  flutter_rustore_review: ^10.5.4
 
 dev_dependencies:
   flutter_test:

@@ -11,8 +11,8 @@ import 'package:yandex_mobileads/mobile_ads.dart';
 final class YandexAdService implements AdService {
   YandexAdService({required this.units, this.rewardedOnly = false});
 
-  /// Только ролики за награду: межстраничная и реклама при открытии не
-  /// грузятся и не показываются (дев-сборки).
+  /// Только ролики за награду: межстраничная не грузится и не показывается
+  /// (дев-сборки).
   final bool rewardedOnly;
 
   final AdUnits units;
@@ -158,28 +158,6 @@ final class YandexAdService implements AdService {
       _showing = false;
       await _destroy(ad.destroy);
       preloadInterstitial();
-    }
-  }
-
-  @override
-  Future<bool> showAppOpen({Duration timeout = kAppOpenTimeout}) async {
-    if (rewardedOnly) return false;
-    if (!_supportedPlatform || _showing) return false;
-    AppOpenAd? ad;
-    try {
-      await _ensureInit();
-      ad = await AppOpenAdLoader().loadAd(adRequest: AdRequest(adUnitId: units.appOpen)).timeout(timeout);
-      _showing = true;
-      var shown = false;
-      await ad.setAdEventListener(eventListener: AppOpenAdEventListener(onAdShown: () => shown = true));
-      await ad.show();
-      await _awaitClose(ad.waitForDismiss());
-      return shown;
-    } catch (_) {
-      return false;
-    } finally {
-      _showing = false;
-      await ad?.destroy();
     }
   }
 

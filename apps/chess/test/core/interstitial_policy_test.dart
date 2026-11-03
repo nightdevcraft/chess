@@ -83,22 +83,6 @@ void main() {
     expect(p.canShow(betweenGames: true), isFalse);
   });
 
-  test('реклама при открытии: не на первых запусках', () {
-    const rules = AppOpenRules(skipFirstLaunches: 2);
-    expect(
-      shouldShowAppOpen(rules: rules, launchCount: 2, coldStart: true),
-      isFalse,
-    );
-    expect(
-      shouldShowAppOpen(rules: rules, launchCount: 3, coldStart: true),
-      isTrue,
-    );
-    expect(
-      shouldShowAppOpen(rules: rules, launchCount: 3, coldStart: false),
-      isFalse,
-    );
-  });
-
   test('по умолчанию: не раньше второй партии и не чаще чем через партию', () {
     final p = policy();
     now = now.add(const Duration(minutes: 30));

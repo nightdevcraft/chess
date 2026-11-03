@@ -51,7 +51,7 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
     ],
     // Своя граница вместо пакетной (600 pt и правила iPhone Duo): панель —
     // с 720 pt, слева, иначе — без панели.
-    chromeLayout: (window, padding) => showsShellRail(window.width, padding)
+    chromeLayout: (window, padding, _) => showsShellRail(window.width, padding)
         ? ChromePlacement.left
         : ChromePlacement.bottom,
     railWidth: kRailWidth,
@@ -60,6 +60,9 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
     // обычным «назад»: сначала снимаются экраны ветки.
     backToBranch: AppBranch.play,
     branchFadeDuration: const Duration(milliseconds: 180),
+    // Повторное нажатие на текущий раздел панели ничего не делает — как до
+    // 0.15: открытый урок, задача или партия не закрываются сами.
+    reselect: BranchReselect.none,
     // Партия — во весь экран: панель ей только мешает.
     showsChrome: (s) => s.active.top.route is! GameRoute,
     // На телефоне нижнего бара нет: вход в разделы — из главного меню.

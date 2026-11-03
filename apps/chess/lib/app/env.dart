@@ -15,7 +15,6 @@ abstract final class AppEnv {
     'CHESS_AD_INTERSTITIAL',
     defaultValue: DemoAdUnits.interstitial,
   );
-  static const String adAppOpen = String.fromEnvironment('CHESS_AD_APP_OPEN', defaultValue: DemoAdUnits.appOpen);
   static const String adBanner = String.fromEnvironment('CHESS_AD_BANNER', defaultValue: DemoAdUnits.banner);
 
   static const String metricaKey = String.fromEnvironment('CHESS_METRICA_KEY');
@@ -86,7 +85,6 @@ AppConfig buildAppConfig() => AppConfig(
       : const AdUnits(
           rewarded: AppEnv.adRewarded,
           interstitial: AppEnv.adInterstitial,
-          appOpen: AppEnv.adAppOpen,
           banner: AppEnv.adBanner,
         ),
   metricaApiKey: kDevTools ? '' : AppEnv.metricaKey,

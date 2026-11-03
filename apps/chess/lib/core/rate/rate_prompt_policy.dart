@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum RateAnswer { rated, later, never }
 
 /// Когда просить оценку: после удачного момента (победа), не раньше чем через
-/// пару дней после установки, и не надоедать. «Позже» — снова через месяц,
-/// «Оценил» и «Не спрашивать» — больше никогда.
+/// пару дней после установки, и не надоедать: после показа формы — снова не
+/// раньше чем через месяц.
+///
+/// Ответы «Оценил» и «Не спрашивать» остались от прежнего окна «Нравится
+/// игра?»: кто так ответил, тех больше не просим.
 final class RatePromptPolicy {
   RatePromptPolicy(this._kv, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
@@ -49,6 +52,10 @@ final class RatePromptPolicy {
     }
     return true;
   }
+
+  /// Форма оценки показана: что в ней ответили, магазин не сообщает, так что
+  /// следующая — не раньше чем через [laterDelay].
+  Future<void> onShown() => _kv.put(_kAskedAt, _clock().millisecondsSinceEpoch);
 
   Future<void> answer(RateAnswer a) async {
     await _kv.put(_kAnswer, a.name);

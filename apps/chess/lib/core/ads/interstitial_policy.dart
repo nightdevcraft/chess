@@ -56,8 +56,3 @@ final class InterstitialPolicy {
     return true;
   }
 }
-
-/// Показ рекламы при открытии: только на холодном старте и не на первых
-/// запусках.
-bool shouldShowAppOpen({required AppOpenRules rules, required int launchCount, required bool coldStart}) =>
-    rules.enabled && coldStart && launchCount > rules.skipFirstLaunches;

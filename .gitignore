@@ -12,6 +12,10 @@
 !/apps/
 !/packages/
 !/tools/
+# Из docs/ — только материалы выпуска в App Store (без промптов и справки).
+!/docs/
+/docs/*
+!/docs/apple/
 
 # Из tools/ — только симулятор (участник pub workspace, без него не соберётся).
 /tools/*

@@ -484,7 +484,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     if (_duo) {
       // Вдвоём — ни просьбы об оценке, ни рекламы между партиями.
     } else if (won && ref.read(ratePromptPolicyProvider).shouldAsk()) {
-      await askRate(context, ref);
+      await askRate(ref);
       if (!mounted) return;
     } else {
       // Межстраничная — только здесь: партия окончена, итог закрыт.

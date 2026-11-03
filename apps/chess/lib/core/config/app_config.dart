@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 abstract final class DemoAdUnits {
   static const String rewarded = 'demo-rewarded-yandex';
   static const String interstitial = 'demo-interstitial-yandex';
-  static const String appOpen = 'demo-appopenad-yandex';
   static const String banner = 'demo-banner-yandex';
 }
 
@@ -14,13 +13,11 @@ final class AdUnits {
   const AdUnits({
     this.rewarded = DemoAdUnits.rewarded,
     this.interstitial = DemoAdUnits.interstitial,
-    this.appOpen = DemoAdUnits.appOpen,
     this.banner = DemoAdUnits.banner,
   });
 
   final String rewarded;
   final String interstitial;
-  final String appOpen;
   final String banner;
 }
 
@@ -60,8 +57,8 @@ final class AppConfig {
   /// Реклама есть в сборках для RuStore и App Store.
   final bool adsEnabled;
 
-  /// Только ролики с вознаграждением (по нажатию игрока): без межстраничной,
-  /// рекламы при открытии и баннеров. Так в дев-сборках без CHESS_DIST.
+  /// Только ролики с вознаграждением (по нажатию игрока): без межстраничной
+  /// и баннеров. Так в дев-сборках без CHESS_DIST.
   final bool rewardedOnly;
   final AdUnits adUnits;
 

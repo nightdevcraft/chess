@@ -6,19 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Единственная точка, через которую приложение показывает рекламу. Экраны
 /// не зовут SDK напрямую — только сюда, и правила частоты не обойти.
+///
+/// Рекламы при открытии (холодный старт, возврат в приложение) нет ни на одной
+/// платформе — намеренно: раздражает сильнее всего и портит отзывы. Без
+/// нажатия человека реклама показывается только между партиями.
 final class AdsCoordinator {
   AdsCoordinator({
     required this.service,
     required this.policy,
     required Analytics Function() analytics,
-    required RemoteConfig Function() config,
-  }) : _analytics = analytics,
-       _config = config;
+  }) : _analytics = analytics;
 
   final AdService service;
   final InterstitialPolicy policy;
   final Analytics Function() _analytics;
-  final RemoteConfig Function() _config;
 
   /// Партия началась: самое время загрузить межстраничную на её конец.
   void onGameStarted() => service.preloadInterstitial();
@@ -47,16 +48,6 @@ final class AdsCoordinator {
     _analytics().send(AnalyticsEvent('ad_reward_result', {'placement': placement, 'outcome': outcome.name}));
     return outcome;
   }
-
-  /// Реклама при открытии — только на холодном старте.
-  Future<bool> onColdStart({required int launchCount}) async {
-    if (!service.isAvailable) return false;
-    final allowed = shouldShowAppOpen(rules: _config().appOpen, launchCount: launchCount, coldStart: true);
-    if (!allowed) return false;
-    final shown = await service.showAppOpen();
-    if (shown) _analytics().send(const AnalyticsEvent('ad_app_open'));
-    return shown;
-  }
 }
 
 /// Счётчики частоты живут всю сессию и не сбрасываются, когда меняются
@@ -72,6 +63,5 @@ final adsCoordinatorProvider = Provider<AdsCoordinator>(
     service: ref.watch(adServiceProvider),
     policy: ref.watch(interstitialPolicyProvider),
     analytics: () => ref.read(analyticsProvider),
-    config: () => ref.read(remoteConfigProvider),
   ),
 );

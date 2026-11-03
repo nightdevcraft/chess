@@ -37,7 +37,7 @@ void main() {
       channelPrefix: 'nardy',
       privacyPolicyUrl: 'https://example.com',
       adsEnabled: true,
-      adUnits: AdUnits(rewarded: unit, interstitial: unit, appOpen: unit, banner: unit),
+      adUnits: AdUnits(rewarded: unit, interstitial: unit, banner: unit),
       metricaApiKey: metrica,
       appStoreId: appStoreId,
     );

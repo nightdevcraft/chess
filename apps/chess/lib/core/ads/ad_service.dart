@@ -3,8 +3,6 @@ import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const Duration kAppOpenTimeout = Duration(seconds: 3);
-
 enum RewardOutcome {
   /// Ролик досмотрен, награда засчитана.
   rewarded,
@@ -26,9 +24,6 @@ abstract interface class AdService {
   /// Показать межстраничную, если она уже загружена. `true` — показана.
   Future<bool> showInterstitial();
 
-  /// Реклама при открытии. Ждёт загрузки не дольше [timeout].
-  Future<bool> showAppOpen({Duration timeout = kAppOpenTimeout});
-
   Future<RewardOutcome> showRewarded();
 
   Future<void> dispose();
@@ -45,9 +40,6 @@ final class NoAdService implements AdService {
 
   @override
   Future<bool> showInterstitial() async => false;
-
-  @override
-  Future<bool> showAppOpen({Duration timeout = kAppOpenTimeout}) async => false;
 
   @override
   Future<RewardOutcome> showRewarded() async => RewardOutcome.failed;

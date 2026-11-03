@@ -1,4 +1,6 @@
 PODS:
+  - adaptive_nav_ios (0.1.0):
+    - Flutter
   - app_tracking_transparency (0.0.1):
     - Flutter
   - appmetrica_plugin (4.1.0):
@@ -135,6 +137,7 @@ PODS:
     - AppMetricaLibraryAdapter (>= 6.7.0, ~> 6.7)
 
 DEPENDENCIES:
+  - adaptive_nav_ios (from `.symlinks/plugins/adaptive_nav_ios/ios`)
   - app_tracking_transparency (from `.symlinks/plugins/app_tracking_transparency/ios`)
   - appmetrica_plugin (from `.symlinks/plugins/appmetrica_plugin/ios`)
   - audio_session (from `.symlinks/plugins/audio_session/ios`)
@@ -176,6 +179,8 @@ SPEC REPOS:
     - YandexMobileAds
 
 EXTERNAL SOURCES:
+  adaptive_nav_ios:
+    :path: ".symlinks/plugins/adaptive_nav_ios/ios"
   app_tracking_transparency:
     :path: ".symlinks/plugins/app_tracking_transparency/ios"
   appmetrica_plugin:
@@ -200,6 +205,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/yandex_mobileads/ios"
 
 SPEC CHECKSUMS:
+  adaptive_nav_ios: 13e10c076d552618f16594f36f031c965508814c
   app_tracking_transparency: 3d84f147f67ca82d3c15355c36b1fa6b66ca7c92
   appmetrica_plugin: 40f755226f4f78dca1dd6e87d28555bd3e51e1d5
   AppMetricaAdSupport: ae102d50ef327694fc3dfd037e99cc3001f69514
