@@ -1,6 +1,7 @@
 import 'package:adaptive_nav/adaptive_nav.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -18,6 +19,7 @@ import 'package:chess/features/settings/settings_screen.dart';
 import 'package:chess/features/tutorial/lessons.dart';
 import 'package:chess/features/tutorial/tutorial_screen.dart';
 import 'package:chess/l10n/l10n.dart';
+import 'package:flutter/gestures.dart' show HitTestResult;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,7 +52,9 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
       for (final d in kRailDestinations) branch(d.id, d.icon, d.label),
     ],
     // Своя граница вместо пакетной (600 pt и правила iPhone Duo): панель —
-    // с 720 pt, слева, иначе — без панели.
+    // с 720 pt, слева, иначе — без панели. Наша панель широкая, с подписями
+    // и счётчиками, и в системную колонку Duo (84 pt) не встаёт; колонка
+    // остаётся системной, «Назад» в ней ставит сам пакет.
     chromeLayout: (window, padding, _) => showsShellRail(window.width, padding)
         ? ChromePlacement.left
         : ChromePlacement.bottom,
@@ -63,6 +67,9 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
     // Повторное нажатие на текущий раздел панели ничего не делает — как до
     // 0.15: открытый урок, задача или партия не закрываются сами.
     reselect: BranchReselect.none,
+    // Внутренний экран iPhone Duo в портрете: шапки — в строке статуса,
+    // рядом с часами (их конец не заходит под часы, см. DuoPage).
+    liftHeadersIntoStatusRow: true,
     // Партия — во весь экран: панель ей только мешает.
     showsChrome: (s) => s.active.top.route is! GameRoute,
     // На телефоне нижнего бара нет: вход в разделы — из главного меню.
@@ -72,7 +79,132 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
   );
 }
 
-Widget buildRoutePage(AppRoute route) => switch (route) {
+/// Страница маршрута. Экраны разделов не заходят под системную колонку
+/// iPhone Duo: списки и сетки с собственными полями (коллекция, статистика,
+/// уроки) отступ сбоку сами не берут, и без этого уходили под неё. Шапка
+/// внутри тоже отступает — фон у неё тот же, что у шелла под колонкой.
+/// Отступов сбоку нет больше нигде (обычный iPhone и Android-телефон в
+/// портрете, планшеты, Mac), и там ничего не меняется. Партия считает
+/// безопасную зону сама.
+///
+/// На iPhone Duo ещё два общих правила ([DuoPage]).
+Widget buildRoutePage(AppRoute route) => route is GameRoute
+    ? DuoPage(game: true, child: _page(route))
+    : DuoPage(child: SafeArea(top: false, bottom: false, child: _page(route)));
+
+/// Общие правила страницы на iPhone Duo; на остальных устройствах ничего не
+/// меняет.
+///
+/// * Шапка в строке статуса: конец её действий не заходит под часы —
+///   отступ справа шириной [StatusRowScope.trailingReserveOf], как просит
+///   пакет, у всех `AppBar` сразу.
+/// * Полоса «домой»: страницы разделов её не обходят пустой полосой —
+///   списки прокручиваются под неё ([DuoLayout.scrollEnd] — их нижнее
+///   поле), кнопки внизу экрана встают над ней сами ([DuoLayout.homeInset]).
+///   Партия считает её сама.
+/// * Нажатие на строку статуса прокручивает список страницы наверх
+///   ([DuoStatusBarTap]).
+class DuoPage extends StatelessWidget {
+  const DuoPage({super.key, required this.child, this.game = false});
+
+  final Widget child;
+  final bool game;
+
+  /// Обёртки одни и те же в любой позе и на любом устройстве — меняются
+  /// только их значения. Иначе при повороте внутреннего экрана Duo (резерв
+  /// под часы есть только в портрете) или при складывании дерево страницы
+  /// менялось, экран создавался заново и партия начиналась сначала.
+  @override
+  Widget build(BuildContext context) {
+    final duo = DuoLayout.of(context);
+    final theme = Theme.of(context);
+    final reserve = duo.duo ? DuoLayout.statusReserveOf(context) : 0.0;
+    final mq = MediaQuery.of(context);
+    return Theme(
+      data: reserve > 0
+          ? theme.copyWith(
+              appBarTheme: theme.appBarTheme.copyWith(actionsPadding: EdgeInsets.only(right: reserve)),
+            )
+          : theme,
+      child: MediaQuery(
+        data: duo.duo && !game ? mq.removePadding(removeBottom: true) : mq,
+        child: DuoStatusBarTap(child: child),
+      ),
+    );
+  }
+}
+
+/// Нажатие на строку статуса на iPhone Duo: список страницы — наверх, как
+/// на любом iPhone.
+///
+/// Обычно это делает [Scaffold]: iOS сообщает о нажатии, и откликается тот
+/// `Scaffold`, который виден в точке (0, 0) окна под строкой статуса. На
+/// Duo такого нет: где шапка поднята в строку статуса или строки статуса над страницей
+/// нет (внешний экран, колонка), у `Scaffold` нет верхнего отступа. Поэтому
+/// здесь — то же правило иначе: откликается страница, которая сейчас
+/// сверху своего навигатора и видна в своей середине (не под листом, не в
+/// скрытой ветке, не за краем). Прокручивается её основной список
+/// ([PrimaryScrollController] маршрута) — так же, как у `Scaffold`.
+///
+/// На остальных устройствах ничего не делает: там работает `Scaffold`.
+class DuoStatusBarTap extends StatefulWidget {
+  const DuoStatusBarTap({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<DuoStatusBarTap> createState() => _DuoStatusBarTapState();
+}
+
+class _DuoStatusBarTapState extends State<DuoStatusBarTap> with WidgetsBindingObserver {
+  final _probe = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void handleStatusBarTap() {
+    if (!mounted || !DuoLayout.of(context).duo) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true) || !TickerMode.valuesOf(context).enabled) return;
+    if (!_visible()) return;
+    final controller = PrimaryScrollController.maybeOf(context);
+    if (controller == null || !controller.hasClients) return;
+    controller.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeOutCirc);
+  }
+
+  /// Страница видна в своей середине: ничего непрозрачного поверх, она на
+  /// экране.
+  bool _visible() {
+    final box = _probe.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize || box.size.isEmpty) return false;
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(result, box.localToGlobal(box.size.center(Offset.zero)), View.of(context).viewId);
+    return result.path.any((e) => e.target == box);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      MetaData(key: _probe, behavior: HitTestBehavior.translucent, child: widget.child);
+}
+
+/// Экраны разделов — под [ScreenToolbar]: на iPhone Duo «В меню» корня
+/// раздела встаёт в системную колонку (вложенным экранам «Назад» туда ставит
+/// сам пакет). Меню и партия описывают свои кнопки сами.
+Widget _page(AppRoute route) => switch (route) {
+      HomeRoute() || GameRoute() => _screen(route),
+      _ => ScreenToolbar(builder: (context, vertical) => ToolbarVertical(vertical: vertical, child: _screen(route))),
+    };
+
+Widget _screen(AppRoute route) => switch (route) {
       HomeRoute() => const HomeScreen(),
       TutorialRoute() => const TutorialScreen(),
       LessonRoute(:final index) => LessonScreen(index: index),

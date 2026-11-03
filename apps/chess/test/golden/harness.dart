@@ -11,9 +11,11 @@ import 'package:chess/core/feedback/feedback.dart';
 import 'package:chess/core/storage/kv_store.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/board/piece_art.dart';
+import 'package:chess/features/game/engine_service.dart';
 import 'package:chess/features/progress/styles_catalog.dart' show kShumokUrl;
 import 'package:chess/features/promo/cross_promo.dart' show kNardyUrl;
 import 'package:chess/l10n/l10n.dart';
+import 'package:chess_engine/chess_engine.dart' hide File;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -122,9 +124,11 @@ Widget app(
 }
 
 /// Приложение целиком — с шеллом, боковой панелью и маршрутами.
-Widget shell({KvStore? kv, String lang = 'ru', AppConfig? config}) => ProviderScope(
+Widget shell({KvStore? kv, String lang = 'ru', AppConfig? config, EngineService? engine}) => ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(config ?? _config),
+        // ИИ — заглушка: мгновенный ход без Stockfish.
+        engineServiceProvider.overrideWithValue(engine ?? StubEngine()),
         kvStoreProvider.overrideWithValue((kv ?? MemoryKvStore())..put('core.locale', lang)),
         themesProvider.overrideWithValue(loadThemes()),
         soundPlayerProvider.overrideWithValue(const NoSound()),
@@ -137,3 +141,30 @@ AdaptiveRouterDelegate<AppRoute> delegateOf(WidgetTester tester) =>
 
 /// Середина партии: итальянская партия после рокировки белых.
 String midgameFen() => 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 5 6';
+
+/// ИИ для тестов интерфейса: ход и подсказка — первым подходящим ходом
+/// ([quickMove]), без Stockfish и его изолятов. [delay] — «думает» столько
+/// (по часам теста).
+class StubEngine extends EngineService {
+  StubEngine({this.delay = Duration.zero});
+
+  final Duration delay;
+
+  @override
+  void warmUp() {}
+
+  @override
+  Future<void> newGame() async {}
+
+  @override
+  Future<NormalMove> choose(ChessGame game, BotLevel level) async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    return quickMove(game);
+  }
+
+  @override
+  Future<NormalMove?> hint(ChessGame game) async => game.isOver ? null : quickMove(game);
+
+  @override
+  Future<void> close() async {}
+}

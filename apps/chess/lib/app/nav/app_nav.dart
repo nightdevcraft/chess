@@ -104,6 +104,8 @@ final class _PlainNavigator implements AppNavigator {
 /// панели, и вернуться можно только в главное меню. В широкой раскладке
 /// разделы переключает панель, стрелка не нужна.
 Widget? shellLeading(BuildContext context) {
+  // iPhone Duo: «В меню» стоит в системной колонке (ScreenToolbar).
+  if (ToolbarVertical.of(context)) return null;
   if (Navigator.of(context).canPop()) return null;
   final d = AppNav.maybeOf(context);
   if (d == null || isWideShell(context)) return null;
@@ -112,4 +114,52 @@ Widget? shellLeading(BuildContext context) {
     tooltip: context.l10n.navBackToMenu,
     onPressed: () => d.goBranch(AppBranch.play),
   );
+}
+
+/// Шапка экрана, описанная через [PaneToolbar]: на iPhone Duo её кнопки
+/// стоят в системной колонке, как просит Apple, — сверху «Назад» или «В
+/// меню», — а шапка их не рисует. Везде, где колонки нет, [builder] получает
+/// `vertical: false` и рисует шапку ровно как раньше: [shellLeading] на корне
+/// раздела и обычную стрелку `AppBar` на вложенном экране.
+///
+/// На корне раздела в телефонной раскладке кнопка — «В меню»; на вложенном
+/// экране пакет сам ставит «Назад» ([PaneToolbar.navigation] пустой); в
+/// корне широкой раскладки кнопки нет вовсе — разделы переключает панель.
+class ScreenToolbar extends StatelessWidget {
+  const ScreenToolbar({super.key, required this.builder});
+
+  /// `vertical` — кнопки в колонке: у `AppBar` не должно быть своей стрелки
+  /// (`leading: null`, `automaticallyImplyLeading: false`).
+  final Widget Function(BuildContext context, bool vertical) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = AppNav.maybeOf(context);
+    final toMenu = d != null && !Navigator.of(context).canPop() && !isWideShell(context);
+    return PaneToolbar(
+      navigation: toMenu
+          ? PaneToolbarItem(
+              icon: Icons.arrow_back_rounded,
+              label: context.l10n.navBackToMenu,
+              onPressed: () => d.goBranch(AppBranch.play),
+            )
+          : null,
+      builder: (context, toolbar) => builder(context, toolbar.isVertical),
+    );
+  }
+}
+
+/// Кнопки шапки корня раздела стоят в системной колонке iPhone Duo
+/// ([ScreenToolbar] вокруг страницы, `app_shell.dart`): тогда [shellLeading]
+/// не рисует свою стрелку. Везде, где колонки нет, — `false`.
+class ToolbarVertical extends InheritedWidget {
+  const ToolbarVertical({super.key, required this.vertical, required super.child});
+
+  final bool vertical;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ToolbarVertical>()?.vertical ?? false;
+
+  @override
+  bool updateShouldNotify(ToolbarVertical oldWidget) => oldWidget.vertical != vertical;
 }

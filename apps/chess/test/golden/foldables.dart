@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'package:flutter/painting.dart';
+import 'package:adaptive_nav/adaptive_nav.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Окно складного устройства в логических точках: размер, безопасная зона и
@@ -104,4 +105,142 @@ const kFoldWindows = [
   kPixelFoldInner,
   kFlipTabletop,
   kFold76Tabletop,
+];
+
+/// Поза iPhone Duo для теста: окно, безопасная зона, дисплей и то, что о ней
+/// сообщает adaptive_nav_ios ([SystemGeometry]).
+///
+/// Числа — таблица «iPhone Duo» в README adaptive_nav 0.15.1 (симулятор
+/// Xcode 27.1, iOS 27.1): безопасная зона с полосой «домой» снизу, как на
+/// симуляторе. Полуоткрытые позы отдельно не снимаются: выглядят как
+/// плоские (раскладка от сгиба не зависит). Сгиб UIKit сообщает
+/// полосой в 40 pt и активным — только пока устройство полуоткрыто.
+final class DuoPose {
+  const DuoPose(
+    this.id,
+    this.name,
+    this.size,
+    this.padding, {
+    required this.display,
+    required this.system,
+  });
+
+  /// Имя файла эталона: `goldens/duo/<id>_<экран>.png`.
+  final String id;
+  final String name;
+  final Size size;
+  final EdgeInsets padding;
+
+  /// Дисплей: им шелл отличает внешний экран от внутреннего.
+  final Size display;
+  final SystemGeometry system;
+
+  /// Ставит окно в тест. Эталонам хватает плотности 1.5: раскладка — в
+  /// логических точках.
+  void apply(WidgetTester tester, {double dpr = 1.5}) {
+    tester.view.physicalSize = size * dpr;
+    tester.view.devicePixelRatio = dpr;
+    tester.view.padding = FakeViewPadding(
+      left: padding.left * dpr,
+      top: padding.top * dpr,
+      right: padding.right * dpr,
+      bottom: padding.bottom * dpr,
+    );
+    tester.view.viewPadding = tester.view.padding;
+    tester.view.display.size = display * dpr;
+    tester.view.display.devicePixelRatio = dpr;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.view.display.reset);
+  }
+
+  /// [app] с тем, что сообщил бы adaptive_nav_ios.
+  Widget wrap(Widget app) => SystemGeometryScope(geometry: system, child: app);
+
+  @override
+  String toString() => id;
+}
+
+const _outer = Size(466, 678);
+const _outerLandscape = Size(678, 466);
+const _inner = Size(669, 951);
+const _innerLandscape = Size(951, 669);
+
+/// Сгиб внутреннего экрана: в альбомной — вертикальный, по середине окна; в
+/// портрете — горизонтальный.
+const kDuoLandscapeFold = Rect.fromLTRB(455.5, 0, 495.5, 669);
+const kDuoPortraitFold = Rect.fromLTRB(0, 455.5, 669, 495.5);
+
+const kDuoPoseOuterPortrait = DuoPose(
+  'outer_portrait',
+  'внешний, портрет',
+  _outer,
+  EdgeInsets.only(right: 84, bottom: 34),
+  display: _outer,
+  system: SystemGeometry(verticalBar: ChromePlacement.right, statusArea: Rect.fromLTRB(382, 0, 466, 170)),
+);
+
+const kDuoPoseOuterLandscapeLeft = DuoPose(
+  'outer_landscape_left',
+  'внешний, альбом, колонка слева',
+  _outerLandscape,
+  EdgeInsets.only(left: 84, bottom: 34),
+  display: _outer,
+  system: SystemGeometry(verticalBar: ChromePlacement.left, statusArea: Rect.fromLTRB(0, 0, 84, 82)),
+);
+
+const kDuoPoseOuterLandscapeRight = DuoPose(
+  'outer_landscape_right',
+  'внешний, альбом, колонка справа',
+  _outerLandscape,
+  EdgeInsets.only(right: 84, bottom: 34),
+  display: _outer,
+  system: SystemGeometry(verticalBar: ChromePlacement.right, statusArea: Rect.fromLTRB(594, 384, 678, 466)),
+);
+
+const kDuoPoseInnerPortrait = DuoPose(
+  'inner_portrait',
+  'внутренний, портрет, плоско',
+  _inner,
+  EdgeInsets.only(top: 82, bottom: 34),
+  display: _inner,
+  system: SystemGeometry(statusArea: Rect.fromLTRB(535, 0, 669, 82)),
+);
+
+const kDuoPoseInnerPortraitHalfOpen = DuoPose(
+  'inner_portrait_half_open',
+  'внутренний, портрет, полуоткрыт',
+  _inner,
+  EdgeInsets.only(top: 82, bottom: 34),
+  display: _inner,
+  system: SystemGeometry(statusArea: Rect.fromLTRB(535, 0, 669, 82), folds: [kDuoPortraitFold]),
+);
+
+const kDuoPoseInnerLandscape = DuoPose(
+  'inner_landscape',
+  'внутренний, альбом, плоско',
+  _innerLandscape,
+  EdgeInsets.only(right: 84, bottom: 34),
+  display: _innerLandscape,
+  system: SystemGeometry(verticalBar: ChromePlacement.right, statusArea: Rect.fromLTRB(867, 0, 951, 120)),
+);
+
+const kDuoPoseInnerLandscapeHalfOpen = DuoPose(
+  'inner_landscape_half_open',
+  'внутренний, альбом, полуоткрыт',
+  _innerLandscape,
+  EdgeInsets.only(right: 84, bottom: 34),
+  display: _innerLandscape,
+  system: SystemGeometry(
+    verticalBar: ChromePlacement.right,
+    statusArea: Rect.fromLTRB(867, 0, 951, 120),
+    folds: [kDuoLandscapeFold],
+  ),
+);
+
+const kDuoPoses = [
+  kDuoPoseOuterPortrait,
+  kDuoPoseOuterLandscapeLeft,
+  kDuoPoseOuterLandscapeRight,
+  kDuoPoseInnerPortrait,
+  kDuoPoseInnerLandscape,
 ];

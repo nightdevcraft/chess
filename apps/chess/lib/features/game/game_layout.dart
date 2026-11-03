@@ -132,13 +132,28 @@ double layoutRow(GameLayout l, Size size, {double button = 50, ({double top, dou
 ///    квадратного (высота меньше 1.35 ширины) — [GameLayout.compact].
 /// 5. Телефон: высота от 1.8 ширины — [GameLayout.phone], ниже —
 ///    [GameLayout.compact].
-GameLayout gameLayoutFor(Size size, {double button = 50, ({double top, double bottom})? fold}) {
+///
+/// [preferWide] — iPhone Duo: в альбомном окне доска во всю ширину со
+/// строкой под ней ([GameLayout.wideLow]), как на внутреннем экране в
+/// альбоме, даже если ряд меньше [kComfortRow], — когда так он крупнее, чем
+/// в колонке (внешний экран в альбоме).
+GameLayout gameLayoutFor(
+  Size size, {
+  double button = 50,
+  ({double top, double bottom})? fold,
+  bool preferWide = false,
+}) {
   if (fold != null) return GameLayout.tabletop;
   final landscape = size.width >= size.height * 1.05;
   if (landscape && size.width >= 900 && layoutRow(GameLayout.wide, size, button: button) >= kComfortRow) {
     return GameLayout.wide;
   }
   if (landscape && layoutRow(GameLayout.wideLow, size, button: button) >= kComfortRow) {
+    return GameLayout.wideLow;
+  }
+  if (preferWide &&
+      landscape &&
+      layoutRow(GameLayout.wideLow, size, button: button) > layoutRow(GameLayout.compact, size, button: button)) {
     return GameLayout.wideLow;
   }
   if (size.shortestSide >= 600) {

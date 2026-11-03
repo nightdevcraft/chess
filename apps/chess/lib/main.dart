@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adaptive_nav_ios/adaptive_nav_ios.dart';
 import 'package:chess/app/app.dart';
 import 'package:chess/app/env.dart';
 import 'package:chess/app/orientation_policy.dart';
@@ -142,7 +143,14 @@ Future<void> main() async {
 
   await optionalStep('оценка приложения', () => container.read(ratePromptPolicyProvider).onLaunch());
 
-  runApp(UncontrolledProviderScope(container: container, child: const ChessApp()));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      // iPhone Duo: сторона системной колонки, статус-зона и сгиб — из UIKit.
+      // На других платформах провайдер ничего не делает.
+      child: const DuoGeometryProvider(child: ChessApp()),
+    ),
+  );
 
   // Свежий конфиг — после первого кадра: сеть не стоит между запуском и
   // экраном. Рекламы при открытии в игре нет намеренно: раздражает сильнее

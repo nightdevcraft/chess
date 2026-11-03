@@ -25,3 +25,11 @@
 - На Mac скрыть «Анонимную статистику» и «Вибрацию»; `PrivacyInfo.xcprivacy` без сбора данных; минимальный размер окна — по эталонам `test/golden/apple_test.dart`.
 - `ExportOptions.plist` iOS/macOS, `tool/archive_release.sh`, задачи «📦» в `.vscode/tasks.json`.
 - `docs/apple/store/`: тексты ru/en для iOS и Mac, `tool/check_store_texts.dart`, анкета приватности, возрастной рейтинг, заметки для ревью, `PUBLISHING.md`. Политика — дописать `docs/privacy/index.html`.
+
+## Виток 4. iPhone Duo
+- `DuoGeometryProvider` (adaptive_nav_ios) вокруг приложения; `DuoFrame` из Нард: определение Duo, `DuoLayout`, приложение под глобальным ключом, обёртки страниц одинаковые во всех позах (`DuoPage`), «наверх» по строке статуса.
+- Кнопки шапок через `PaneToolbar`: корни разделов — `ScreenToolbar`, меню — шестерёнка, партия — «В меню» и меню партии; `liftHeadersIntoStatusRow` на внутреннем в портрете.
+- Ориентации на Duo не закреплять (`orientation_policy.dart` из Нард).
+- Партия на внешнем экране: в альбоме — доска во всю ширину со строкой под ней (`preferWide`), отступы сверху и снизу поровну.
+- Низкие окна: открыть все листы и диалоги во всех позах; переполнение — исправить.
+- Тесты: `test/app/layout_state_test.dart` (сохранение партии), эталоны `test/golden/duo_test.dart`.

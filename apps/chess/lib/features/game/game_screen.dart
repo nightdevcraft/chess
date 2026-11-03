@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:adaptive_nav/adaptive_nav.dart' show PaneToolbar, PaneToolbarItem;
 import 'package:chess/app/backdrop.dart';
 import 'package:chess/app/env.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_service.dart';
@@ -478,6 +480,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
         duo: _duo,
         sticker: sticker?.$1,
         stickerIsNew: sticker?.$2 ?? false,
+        tipSeed: debugResultTipSeed,
       ),
     );
     if (!mounted) return;
@@ -514,8 +517,11 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     final c = _c!;
     final choice = await showAdaptiveSheet<String>(
       context: context,
+      // Низкое окно (внешний экран iPhone Duo в альбоме) — с прокруткой:
+      // все пункты не помещаются. Где помещаются, лист прежний.
       builder: (context, _) => SafeArea(
-        child: Column(
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
@@ -555,6 +561,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                 onTap: () => Navigator.pop(context, 'dev_finish'),
               ),
           ],
+          ),
         ),
       ),
     );
@@ -680,20 +687,47 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     final unlockAll = ref.watch(coreSettingsProvider.select((s) => s.unlockAll));
     final padding = MediaQuery.paddingOf(context);
     final features = MediaQuery.displayFeaturesOf(context);
-    return Scaffold(
+    final l = context.l10n;
+    final duo = DuoLayout.of(context);
+    void back() => unawaited(navOf(context).pop());
+    // На iPhone Duo «В меню» и меню партии встают в системную колонку, как
+    // просит Apple, и из шапки уходят: иначе пакет поставил бы туда свой
+    // «Назад» рядом с нашим. Вдвоём за столом меню — у каждого игрока своё.
+    // На остальных устройствах шапка прежняя.
+    return PaneToolbar(
+      navigation: PaneToolbarItem(icon: Icons.arrow_back_rounded, label: l.gameToMenu, onPressed: back),
+      groups: [
+        [PaneToolbarItem(icon: Icons.more_vert_rounded, label: l.gameMatchMenu, onPressed: _menu)],
+      ],
+      builder: (context, toolbar) {
+        final vertical = toolbar.isVertical;
+        final VoidCallback? onBack = vertical ? null : back;
+        final VoidCallback? onMenu = vertical ? null : _menu;
+        final symmetric = duo.duo && vertical;
+        return Scaffold(
       body: Backdrop(
         child: CallbackShortcuts(
           bindings: _shortcuts(c),
           child: Focus(
             autofocus: true,
+            // iPhone Duo с системной колонкой (внешний экран, внутренний в
+            // альбоме): отступы сверху и снизу поровну — по большему из них,
+            // доска посередине. Внутренний экран в портрете — шапка в строке
+            // статуса, как у остальных экранов; везде ещё — как было.
             child: SafeArea(
-              child: ValueListenableBuilder<MatchState>(
+              top: !symmetric,
+              bottom: !symmetric,
+              child: Padding(
+                padding: symmetric
+                    ? EdgeInsets.symmetric(vertical: max(padding.top, padding.bottom))
+                    : EdgeInsets.zero,
+                child: ValueListenableBuilder<MatchState>(
                 valueListenable: c,
                 builder: (context, s, _) => LayoutBuilder(
                   builder: (context, box) {
                     final size = box.biggest;
                     final fold = tabletopFold(features, size, origin: Offset(padding.left, padding.top));
-                    final layout = gameLayoutFor(size, button: ui.button, fold: fold);
+                    final layout = gameLayoutFor(size, button: ui.button, fold: fold, preferWide: duo.duo);
                     final wide = layout == GameLayout.wide;
                     // Вдвоём играют друг напротив друга — и за телефоном, и за
                     // планшетом: доска не вертится, белые снизу, чёрные сверху.
@@ -710,14 +744,13 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                         flipPicker: s.duo && s.human == Side.black,
                       ),
                     );
-                    void back() => unawaited(navOf(context).pop());
                     final confirm = settings.autoConfirm ? null : c.confirm;
                     if (s.duo) {
                       return _DuoTable(
                         state: s,
                         board: board,
                         ui: ui,
-                        onBack: back,
+                        onBack: onBack,
                         onMenu: _menu,
                         onUndo: _undo,
                         onConfirm: confirm,
@@ -740,8 +773,8 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                                 undoLeft: undoLeft,
                                 adsOn: adsOn,
                                 unlockAll: unlockAll,
-                                onBack: back,
-                                onMenu: _menu,
+                                onBack: onBack,
+                                onMenu: onMenu,
                                 onUndo: _undo,
                                 onConfirm: confirm,
                                 onHint: s.duo ? null : _hint,
@@ -765,8 +798,8 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                               undoLeft: undoLeft,
                               adsOn: adsOn,
                               unlockAll: unlockAll,
-                              onBack: back,
-                              onMenu: _menu,
+                              onBack: onBack,
+                              onMenu: onMenu,
                               onUndo: _undo,
                               onConfirm: confirm,
                               onHint: s.duo ? null : _hint,
@@ -776,7 +809,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
                       );
                     }
                     final compact = layout == GameLayout.compact;
-                    final topBar = _TopBar(state: s, onBack: back, onMenu: _menu, compact: compact);
+                    final topBar = _TopBar(state: s, onBack: onBack, onMenu: onMenu, compact: compact);
                     final tabletop = layout == GameLayout.tabletop;
                     final controls = Center(
                       child: ConstrainedBox(
@@ -851,6 +884,9 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
           ),
         ),
       ),
+      ),
+        );
+      },
     );
   }
 
@@ -925,6 +961,15 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     );
   }
 }
+
+/// Контроллер партии экрана [state] (`State` от [GameScreen]) — для тестов
+/// на сохранение партии при смене раскладки.
+@visibleForTesting
+MatchController? matchOf(State<GameScreen> state) => (state as _GameScreenState)._c;
+
+/// Совет на итоге партии — случайный; эталоны подставляют постоянное зерно.
+@visibleForTesting
+int? debugResultTipSeed;
 
 /// Выбор фигуры для превращения пешки — поверх доски.
 class PromotionPicker extends StatelessWidget {
@@ -1038,8 +1083,10 @@ class _TopBar extends StatelessWidget {
   const _TopBar({required this.state, required this.onBack, required this.onMenu, this.compact = false});
 
   final MatchState state;
-  final VoidCallback onBack;
-  final VoidCallback onMenu;
+
+  /// `null` — кнопка в системной колонке iPhone Duo, в шапке её нет.
+  final VoidCallback? onBack;
+  final VoidCallback? onMenu;
   final bool compact;
 
   @override
@@ -1047,18 +1094,24 @@ class _TopBar extends StatelessWidget {
     final t = BoardThemeScope.of(context);
     final l = context.l10n;
     final tight = compact ? const BoxConstraints.tightFor(width: 44, height: 44) : null;
+    // Строка поднята в строку статуса (внутренний экран iPhone Duo в
+    // портрете): меню партии — не под часами. Везде ещё резерв нулевой.
+    final reserve = DuoLayout.statusReserveOf(context);
     return Padding(
-      padding: compact ? const EdgeInsets.fromLTRB(4, 2, 4, 2) : const EdgeInsets.fromLTRB(4, 4, 4, 2),
+      padding: compact
+          ? EdgeInsets.fromLTRB(4, 2, 4 + reserve, 2)
+          : EdgeInsets.fromLTRB(4, 4, 4 + reserve, 2),
       child: Row(
         children: [
-          IconButton(
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: l.gameToMenu,
-            constraints: tight,
-            padding: compact ? EdgeInsets.zero : null,
-            style: compact ? const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-          ),
+          if (onBack != null)
+            IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: l.gameToMenu,
+              constraints: tight,
+              padding: compact ? EdgeInsets.zero : null,
+              style: compact ? const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+            ),
           Expanded(
             child: Text(
               l.gameVariantMove(state.duo ? l.menuDuo : l.gameVariantChess, state.moveNumber),
@@ -1069,14 +1122,15 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           ArmyToggle(size: compact ? 44 : 48, filled: false),
-          IconButton(
-            onPressed: onMenu,
-            icon: const Icon(Icons.more_vert_rounded),
-            tooltip: l.gameMatchMenu,
-            constraints: tight,
-            padding: compact ? EdgeInsets.zero : null,
-            style: compact ? const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-          ),
+          if (onMenu != null)
+            IconButton(
+              onPressed: onMenu,
+              icon: const Icon(Icons.more_vert_rounded),
+              tooltip: l.gameMatchMenu,
+              constraints: tight,
+              padding: compact ? EdgeInsets.zero : null,
+              style: compact ? const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+            ),
         ],
       ),
     );
@@ -1633,8 +1687,8 @@ class _LowBar extends StatelessWidget {
   /// Есть реклама: кончились бесплатные — значок ▶ (за ролик).
   final bool adsOn;
   final bool unlockAll;
-  final VoidCallback onBack;
-  final VoidCallback onMenu;
+  final VoidCallback? onBack;
+  final VoidCallback? onMenu;
   final VoidCallback onUndo;
   final VoidCallback? onConfirm;
   final VoidCallback? onHint;
@@ -1670,10 +1724,14 @@ class _LowBar extends StatelessWidget {
       decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(18)),
       child: Row(
         children: [
-          _SquareButton(icon: Icons.arrow_back_rounded, tooltip: l.gameToMenu, onTap: onBack),
-          const SizedBox(width: 8),
-          _SquareButton(icon: Icons.more_vert_rounded, tooltip: l.gameMatchMenu, onTap: onMenu),
-          const SizedBox(width: 8),
+          if (onBack case final back?) ...[
+            _SquareButton(icon: Icons.arrow_back_rounded, tooltip: l.gameToMenu, onTap: back),
+            const SizedBox(width: 8),
+          ],
+          if (onMenu case final menu?) ...[
+            _SquareButton(icon: Icons.more_vert_rounded, tooltip: l.gameMatchMenu, onTap: menu),
+            const SizedBox(width: 8),
+          ],
           const ArmyToggle(),
           const SizedBox(width: 6),
           SizedBox(
@@ -1735,8 +1793,8 @@ class _SidePanel extends StatelessWidget {
   /// Есть реклама: кончились бесплатные — значок ▶ (за ролик).
   final bool adsOn;
   final bool unlockAll;
-  final VoidCallback onBack;
-  final VoidCallback onMenu;
+  final VoidCallback? onBack;
+  final VoidCallback? onMenu;
   final VoidCallback onUndo;
   final VoidCallback? onConfirm;
   final VoidCallback? onHint;
@@ -1754,8 +1812,10 @@ class _SidePanel extends StatelessWidget {
       children: [
         Row(
           children: [
-            _SquareButton(icon: Icons.arrow_back_rounded, tooltip: l.gameToMenu, onTap: onBack),
-            const SizedBox(width: 10),
+            if (onBack case final back?) ...[
+              _SquareButton(icon: Icons.arrow_back_rounded, tooltip: l.gameToMenu, onTap: back),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Text(
                 l.gameVariantMove(l.gameVariantChess, s.moveNumber),
@@ -1765,8 +1825,10 @@ class _SidePanel extends StatelessWidget {
               ),
             ),
             const ArmyToggle(),
-            const SizedBox(width: 8),
-            _SquareButton(icon: Icons.more_vert_rounded, tooltip: l.gameMatchMenu, onTap: onMenu),
+            if (onMenu case final menu?) ...[
+              const SizedBox(width: 8),
+              _SquareButton(icon: Icons.more_vert_rounded, tooltip: l.gameMatchMenu, onTap: menu),
+            ],
           ],
         ),
         const SizedBox(height: 14),
@@ -1951,7 +2013,7 @@ class _DuoTable extends StatelessWidget {
   final MatchState state;
   final Widget board;
   final UiScale ui;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final void Function(Side side) onMenu;
   final VoidCallback onUndo;
   final VoidCallback? onConfirm;

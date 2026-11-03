@@ -1,6 +1,8 @@
+import 'package:adaptive_nav/adaptive_nav.dart' show PaneToolbar, PaneToolbarItem;
 import 'package:chess/app/backdrop.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -83,11 +85,29 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     await _game(NewMatch(level));
   }
 
+  /// Шапка меню описана через [PaneToolbar], как у остальных экранов: на
+  /// iPhone Duo шестерёнка настроек стоит в системной колонке, а где колонки
+  /// нет (внутренний экран в портрете) — в шапке. На остальных устройствах
+  /// шапка прежняя.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PaneToolbar(
+    groups: [
+      [
+        PaneToolbarItem(
+          icon: Icons.settings_outlined,
+          label: context.l10n.menuSettings,
+          onPressed: () => _section(AppBranch.settings),
+        ),
+      ],
+    ],
+    builder: (context, toolbar) => _menu(context, settingsInHeader: !toolbar.isVertical),
+  );
+
+  Widget _menu(BuildContext context, {required bool settingsInHeader}) {
     final t = BoardThemeScope.of(context);
     final l = context.l10n;
     final ui = uiScaleOf(ref);
+    final reserve = DuoLayout.statusReserveOf(context);
     final progress = ref.watch(progressProvider);
     ref.watch(savedMatchesTickProvider);
     final hasSaved = ref.watch(matchStoreProvider).load() != null;
@@ -99,7 +119,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       body: Backdrop(
         child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 24, 20, DuoLayout.scrollEnd(context, 24)),
           children: [
             Row(
               children: [
@@ -115,11 +135,15 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => _section(AppBranch.settings),
-                  icon: Icon(Icons.settings_outlined, size: ui.icon),
-                  tooltip: l.menuSettings,
-                ),
+                if (settingsInHeader) ...[
+                  IconButton(
+                    onPressed: () => _section(AppBranch.settings),
+                    icon: Icon(Icons.settings_outlined, size: ui.icon),
+                    tooltip: l.menuSettings,
+                  ),
+                  // Шапка в строке статуса (iPhone Duo): шестерёнка — не под часами.
+                  if (reserve > 0) SizedBox(width: reserve),
+                ],
               ],
             ),
             const SizedBox(height: 28),

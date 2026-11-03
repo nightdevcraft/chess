@@ -5,6 +5,7 @@ import 'package:chess/app/env.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/app_shell.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/orientation_policy.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/core/config/app_config.dart';
@@ -74,8 +75,23 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     _metricsSettle?.cancel();
     _metricsSettle = Timer(const Duration(milliseconds: 300), () {
       final views = WidgetsBinding.instance.platformDispatcher.views;
-      if (views.isNotEmpty) unawaited(orientationPolicy.updateFromView(views.first));
+      if (views.isNotEmpty) unawaited(orientationPolicy.updateFromView(views.first, system: _system));
     });
+  }
+
+  /// Что adaptive_nav_ios сообщил о системной колонке iPhone Duo: приходит
+  /// после первого кадра и при смене позы, и решение об ориентации
+  /// пересматривается.
+  SystemGeometry? _system;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final system = SystemGeometryScope.maybeOf(context);
+    if (system == _system) return;
+    _system = system;
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isNotEmpty) unawaited(orientationPolicy.updateFromView(views.first, system: system));
   }
 
   /// Один делегат на всю жизнь приложения: на нём держится состояние экранов
@@ -164,22 +180,31 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
           debugShowCheckedModeBanner: false,
           routerDelegate: _delegate,
           backButtonDispatcher: _back,
-          builder: (context, child) {
-            final mq = MediaQuery.of(context);
-            final scaled = large ? mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.15)) : mq;
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              // Иконки строки состояния под тему: на светлых — тёмные.
-              value: (theme.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-                statusBarColor: Colors.transparent,
-                systemNavigationBarColor: Colors.transparent,
-              ),
-              child: MediaQuery(
-                data: scaled,
-                // Тема доступна и в маршрутах, и в диалогах.
-                child: BoardThemeScope(theme: theme, child: child!),
-              ),
-            );
-          },
+          // iPhone Duo: раскладка экранов под позу (duo_frame.dart). На
+          // остальных устройствах рамка ничего не меняет.
+          builder: (context, child) => DuoFrame(
+            background: theme.background,
+            child: Builder(
+              builder: (context) {
+                final mq = MediaQuery.of(context);
+                final scaled = large
+                    ? mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.15))
+                    : mq;
+                return AnnotatedRegion<SystemUiOverlayStyle>(
+                  // Иконки строки состояния под тему: на светлых — тёмные.
+                  value: (theme.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+                    statusBarColor: Colors.transparent,
+                    systemNavigationBarColor: Colors.transparent,
+                  ),
+                  child: MediaQuery(
+                    data: scaled,
+                    // Тема доступна и в маршрутах, и в диалогах.
+                    child: BoardThemeScope(theme: theme, child: child!),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
