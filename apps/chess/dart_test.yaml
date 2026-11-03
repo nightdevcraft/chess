@@ -1,2 +1,6 @@
 tags:
   golden:
+  # Скриншоты App Store: генератор, не эталоны. В обычный прогон не входят —
+  # tool/make_screenshots.sh запускает их с --run-skipped.
+  appstore:
+    skip: "Скриншоты App Store: tool/make_screenshots.sh"
