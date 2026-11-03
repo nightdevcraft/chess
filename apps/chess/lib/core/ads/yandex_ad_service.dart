@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:chess/core/ads/ad_service.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
@@ -23,32 +22,17 @@ final class YandexAdService implements AdService {
   Future<void>? _interstitialLoading;
   bool _showing = false;
 
-  bool get _supportedPlatform =>
-      defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
-
+  /// Сервис создаётся только там, где реклама есть ([AppConfig.adsEnabled]):
+  /// на macOS и в сборках без рекламы на его месте [NoAdService].
   @override
-  bool get isAvailable => _supportedPlatform;
+  bool get isAvailable => true;
 
-  /// Упавшая инициализация не отключает рекламу до перезапуска. На iOS
-  /// перед первой рекламой — системный вопрос «Разрешить отслеживание?»
-  /// (App Tracking Transparency): задаётся один раз, ответ любой.
-  Future<void> _ensureInit() =>
-      _init ??= _askTracking().then((_) => YandexAds.initialize()).timeout(_loadTimeout).catchError((Object e) {
+  /// Упавшая инициализация не отключает рекламу до перезапуска. Вопрос ATT
+  /// задаёт [AdsCoordinator] — ровно перед первым показом, а не при загрузке.
+  Future<void> _ensureInit() => _init ??= YandexAds.initialize().timeout(_loadTimeout).catchError((Object e) {
         _init = null;
         throw e;
       });
-
-  static Future<void> _askTracking() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return;
-    try {
-      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
-      if (status == TrackingStatus.notDetermined) {
-        await AppTrackingTransparency.requestTrackingAuthorization();
-      }
-    } catch (_) {
-      // Нет ответа от системы — реклама всё равно работает, без IDFA.
-    }
-  }
 
   /// Без сети загрузка не должна висеть: кнопка «За ролик» ждёт не дольше.
   static const _loadTimeout = Duration(seconds: 8);
@@ -108,7 +92,7 @@ final class YandexAdService implements AdService {
   @override
   void preloadInterstitial() {
     if (rewardedOnly) return;
-    if (!_supportedPlatform || _interstitial != null) return;
+    if (_interstitial != null) return;
     _interstitialLoading ??= _loadInterstitial().whenComplete(() {
       _interstitialLoading = null;
     });
@@ -163,7 +147,7 @@ final class YandexAdService implements AdService {
 
   @override
   Future<RewardOutcome> showRewarded() async {
-    if (!_supportedPlatform || _showing) return RewardOutcome.failed;
+    if (_showing) return RewardOutcome.failed;
     // Занято сразу: второе нажатие, пока грузится первый ролик, не
     // запустит второй.
     _showing = true;

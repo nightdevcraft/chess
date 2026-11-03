@@ -355,5 +355,8 @@
   "gameUndoOutTitle": "No free undos left",
   "gameUndoOutText": "Watch a short video to take the move back?",
   "settingsSourceCode": "Source code",
-  "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess"
+  "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess",
+  "stickersNardyOpenAppStore": "Backgammon on the App Store",
+  "settingsNardyHintAppStore": "Our other game, on the App Store",
+  "settingsDemoKeys": "Demo keys"
 }

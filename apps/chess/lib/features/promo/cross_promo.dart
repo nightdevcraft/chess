@@ -1,7 +1,8 @@
-import 'package:flutter/foundation.dart';
+import 'package:chess/core/config/app_config.dart';
 
-/// Наши другие игры. Нарды есть только в RuStore — поэтому их реклама
-/// только в Android-сборке (в iOS ссылку открыть некуда).
+/// Наши другие игры. Нарды на Android — в RuStore, в сборках Apple — по
+/// ссылке App Store (`kNardyAppStoreUrl` в `env.dart`); пока её нет, Нард
+/// там не видно (см. [Distribution.nardyUrl]).
 const String kNardyUrl = 'https://www.rustore.ru/catalog/app/ru.nightdevcraft.nardy';
 
 /// Где показывать Нарды: строка в настройках и карточка стикера «Мат!»
@@ -13,5 +14,5 @@ const Set<NardyPromoPlace> kNardyPromoPlaces = {NardyPromoPlace.settings, NardyP
 
 const String kNardyStickerId = 'sticker.03_mate';
 
-bool nardyPromoAt(NardyPromoPlace place) =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.android && kNardyPromoPlaces.contains(place);
+bool nardyPromoAt(AppConfig config, NardyPromoPlace place) =>
+    config.distribution.nardyUrl.isNotEmpty && kNardyPromoPlaces.contains(place);

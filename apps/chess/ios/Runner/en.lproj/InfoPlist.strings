@@ -1,0 +1,6 @@
+/* Имя под иконкой и в системе (английский). */
+"CFBundleDisplayName" = "Chess";
+"CFBundleName" = "Chess";
+
+/* Текст системного окна App Tracking Transparency. */
+"NSUserTrackingUsageDescription" = "Allow this to make the ads more relevant to you. The game is free and works the same whatever you choose.";

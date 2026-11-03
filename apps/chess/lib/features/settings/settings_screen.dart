@@ -158,22 +158,24 @@ class SettingsScreen extends ConsumerWidget {
         value: c.analyticsEnabled,
         onChanged: cn.setAnalyticsEnabled,
       ),
-      ListTile(
-        title: Text(l.settingsRateApp(config.storeName)),
-        trailing: const Icon(Icons.open_in_new_rounded),
-        onTap: links.openStorePage,
-      ),
-      if (nardyPromoAt(NardyPromoPlace.settings))
+      // На Apple — форма отзыва в App Store; пока id приложения нет, пункта нет.
+      if (config.rateUrl.isNotEmpty)
+        ListTile(
+          title: Text(l.settingsRateApp(config.storeName)),
+          trailing: const Icon(Icons.open_in_new_rounded),
+          onTap: links.openStorePage,
+        ),
+      if (nardyPromoAt(config, NardyPromoPlace.settings))
         ListTile(
           leading: const Icon(Icons.casino_rounded),
           title: Text(l.settingsNardy),
-          subtitle: Text(l.settingsNardyHint),
+          subtitle: Text(config.distribution.store == Store.appStore ? l.settingsNardyHintAppStore : l.settingsNardyHint),
           trailing: const Icon(Icons.open_in_new_rounded),
           onTap: () {
             ref
                 .read(analyticsProvider)
                 .send(const AnalyticsEvent('cross_promo_click', {'app': 'nardy', 'source': 'settings'}));
-            links.open(kNardyUrl);
+            links.open(config.distribution.nardyUrl);
           },
         ),
       ListTile(
@@ -215,7 +217,14 @@ class SettingsScreen extends ConsumerWidget {
           applicationLegalese: '© NightDevCraft. GNU GPL v3.\n$kSourceCodeUrl',
         ),
       ),
-      _VersionRow(version: config.version),
+      // Секрет «для своих» — только в сборке для RuStore. Константа сборки
+      // в условии: в сборках Apple код жеста не попадает в бинарник.
+      if (secretUnlockGesture && config.distribution.secretUnlock)
+        _VersionRow(version: config.version)
+      else
+        ListTile(key: kSettingsVersionRowKey, title: Text(l.settingsVersion), trailing: Text(config.version)),
+      if (config.allowDemo)
+        ListTile(dense: true, leading: const Icon(Icons.science_outlined), title: Text(l.settingsDemoKeys)),
       if (kDevTools) ...const [DevEventTile(), DevNotificationTile(), DevRateTile()],
       ListTile(dense: true, subtitle: Text(l.settingsNoMoney)),
     ];

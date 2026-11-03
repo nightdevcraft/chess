@@ -1287,4 +1287,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsSourceCodeHint =>
       'GNU GPL v3 · github.com/nightdevcraft/chess';
+
+  @override
+  String get stickersNardyOpenAppStore => 'Нарды в App Store';
+
+  @override
+  String get settingsNardyHintAppStore => 'Наша вторая игра — в App Store';
+
+  @override
+  String get settingsDemoKeys => 'Демо-ключи';
 }

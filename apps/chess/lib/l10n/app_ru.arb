@@ -730,5 +730,8 @@
     }
   },
   "settingsSourceCode": "Исходный код",
-  "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess"
+  "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess",
+  "stickersNardyOpenAppStore": "Нарды в App Store",
+  "settingsNardyHintAppStore": "Наша вторая игра — в App Store",
+  "settingsDemoKeys": "Демо-ключи"
 }

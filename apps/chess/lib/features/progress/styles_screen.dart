@@ -24,7 +24,6 @@ import 'package:chess/features/promo/cross_promo.dart';
 import 'package:chess/features/settings/game_settings.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:chess_engine/chess_engine.dart' show Role, Side;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -637,7 +636,7 @@ class _StickerViewState extends ConsumerState<_StickerView> {
       final box = _shareKey.currentContext?.findRenderObject() as RenderBox?;
       final result = await SharePlus.instance.share(
         ShareParams(
-          text: l.stickersShareText(caption, store),
+          text: l.stickersShareText(caption, store).trim(),
           files: [XFile.fromData(png, mimeType: 'image/png', name: 'chess_${widget.item.key}.png')],
           sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         ),
@@ -659,6 +658,9 @@ class _StickerViewState extends ConsumerState<_StickerView> {
   Widget build(BuildContext context) {
     final t = BoardThemeScope.of(context);
     final l = context.l10n;
+    final config = ref.watch(appConfigProvider);
+    final distribution = config.distribution;
+    final appStore = distribution.store == Store.appStore;
     final owned = ref.watch(ownedItemsProvider);
     // Стикер набора — ссылка на пак набора (он открыт целиком вместе с
     // набором). Основной пак — когда собраны все обычные: сезонные не в
@@ -711,26 +713,26 @@ class _StickerViewState extends ConsumerState<_StickerView> {
             ],
             // Шумок: на Android — в RuStore, на iOS и macOS — в App Store, как
             // только там появится (до этого ссылки нет).
-            if (widget.item.id == kBedtimeStickerId && (!_apple || kShumokAppStoreUrl.isNotEmpty)) ...[
+            if (widget.item.id == kBedtimeStickerId && distribution.shumokUrl.isNotEmpty) ...[
               const SizedBox(height: 16),
               _CrossPromo(
                 app: 'shumok',
                 source: 'sticker_bedtime',
-                url: _apple ? kShumokAppStoreUrl : kShumokUrl,
+                url: distribution.shumokUrl,
                 icon: Icons.nightlight_round,
                 text: l.stickersShumokText,
-                open: _apple ? l.stickersShumokOpenAppStore : l.stickersShumokOpen,
+                open: appStore ? l.stickersShumokOpenAppStore : l.stickersShumokOpen,
               ),
             ],
-            if (widget.item.id == kNardyStickerId && nardyPromoAt(NardyPromoPlace.sticker)) ...[
+            if (widget.item.id == kNardyStickerId && nardyPromoAt(config, NardyPromoPlace.sticker)) ...[
               const SizedBox(height: 16),
               _CrossPromo(
                 app: 'nardy',
                 source: 'sticker_mate',
-                url: kNardyUrl,
+                url: distribution.nardyUrl,
                 icon: Icons.casino_rounded,
                 text: l.stickersNardyText,
-                open: l.stickersNardyOpen,
+                open: appStore ? l.stickersNardyOpenAppStore : l.stickersNardyOpen,
               ),
             ],
           ],
@@ -740,8 +742,6 @@ class _StickerViewState extends ConsumerState<_StickerView> {
   }
 }
 
-/// iOS или macOS: ссылки на наши программы — в App Store.
-bool get _apple => defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
 
 /// Спокойная ссылка на нашу другую программу под стикером: Шумок (звуки
 /// для сна) — под «Спать пора», Нарды — под «Мат!». Показывается всегда, в

@@ -11,6 +11,8 @@ import 'package:chess/core/feedback/feedback.dart';
 import 'package:chess/core/storage/kv_store.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/board/piece_art.dart';
+import 'package:chess/features/progress/styles_catalog.dart' show kShumokUrl;
+import 'package:chess/features/promo/cross_promo.dart' show kNardyUrl;
 import 'package:chess/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,12 +60,21 @@ Future<void> setPhone(WidgetTester tester) async {
   addTearDown(tester.view.reset);
 }
 
-const _config = AppConfig(
+/// Эталоны снимают сборку для RuStore на Android: ссылки «Оценить», Нарды и
+/// Шумок на месте, наборы — за ролики.
+final _config = AppConfig(
   appName: 'Нарды',
   packageName: 'ru.nightdevcraft.chess',
   version: '0.2.0',
   channelPrefix: 'chess',
   privacyPolicyUrl: 'https://example.com',
+  distribution: Distribution.resolve(
+    flag: 'rustore',
+    platform: TargetPlatform.android,
+    packageName: 'ru.nightdevcraft.chess',
+    shumokRuStoreUrl: kShumokUrl,
+    nardyRuStoreUrl: kNardyUrl,
+  ),
 );
 
 Widget app(

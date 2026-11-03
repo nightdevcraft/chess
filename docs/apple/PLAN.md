@@ -10,3 +10,11 @@
 - `adaptive_nav` 0.13 → 0.15.1 + `adaptive_nav_ios`; `chromeLayout` с `SystemGeometry?`, `reselect: none` (как было).
 - Мёртвый код: реклама при открытии (app-open). Окно «Нравится игра?» — убрать везде; оценка — форма RuStore (как в Нардах), запасной путь — страница магазина.
 - Проверка: `flutter analyze`, сборки apk / ios --no-codesign / macos.
+
+## Виток 2. Дистрибутивы и iOS по правилам App Store
+- `Distribution` (как в Нардах): реклама, метрика, ATT, оценка, ссылки, кросс-промо Нард/Шумка, секрет, бесплатные наборы на Mac. `CHESS_DIST`: `rustore` — только Android, `appstore` — только iOS; macOS бесплатна.
+- `CHESS_ALLOW_DEMO` (только iOS) + пометка «Демо-ключи»; экран с причиной для релиза без ключей; `kAppStoreId`/`kNardyAppStoreUrl` в `env.dart`.
+- Свой Swift-канал `chess/apple` + `chess/links` на iOS и macOS: ATT, окно оценки, ссылки; пакет `app_tracking_transparency` убрать. ATT — перед первым показом.
+- Info.plist: локализации, ориентации с перевёрнутым портретом, `InfoPlist.strings` ru/en, `PrivacyInfo.xcprivacy`, SKAdNetwork по списку Яндекса (`tool/update_skadnetwork.sh`), ambient-аудиосессия, экран запуска.
+- `tool/build_release.sh <rustore|appstore|mac> [--allow-demo|--no-sign]`.
+- Тест: матрица флаг × платформа (`test/app_env_test.dart`).

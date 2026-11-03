@@ -2233,6 +2233,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'GNU GPL v3 · github.com/nightdevcraft/chess'**
   String get settingsSourceCodeHint;
+
+  /// No description provided for @stickersNardyOpenAppStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нарды в App Store'**
+  String get stickersNardyOpenAppStore;
+
+  /// No description provided for @settingsNardyHintAppStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наша вторая игра — в App Store'**
+  String get settingsNardyHintAppStore;
+
+  /// No description provided for @settingsDemoKeys.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо-ключи'**
+  String get settingsDemoKeys;
 }
 
 class _AppLocalizationsDelegate

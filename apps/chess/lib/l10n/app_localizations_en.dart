@@ -1274,4 +1274,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSourceCodeHint =>
       'GNU GPL v3 · github.com/nightdevcraft/chess';
+
+  @override
+  String get stickersNardyOpenAppStore => 'Backgammon on the App Store';
+
+  @override
+  String get settingsNardyHintAppStore => 'Our other game, on the App Store';
+
+  @override
+  String get settingsDemoKeys => 'Demo keys';
 }

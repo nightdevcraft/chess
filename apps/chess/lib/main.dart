@@ -76,13 +76,15 @@ Future<void> main() async {
     'Звуки армий (OpenGameArt, CC0)': 'assets/licenses/sounds.txt',
   });
 
-  // Релиз для Android без ключей RuStore — не в магазин: вместо игры экран
-  // с причиной, чтобы это было видно на первом же запуске.
+  // Релиз для телефона без ключей магазина (RuStore на Android, App Store на
+  // iOS) — не в магазин: вместо игры экран с причиной, чтобы это было видно
+  // на первом же запуске. macOS бесплатна — ключей там нет и проверять нечего.
   // Сборка с дев-инструментами нарочно на демо-рекламе — её не проверяем.
+  final platform = defaultTargetPlatform;
   if (kReleaseMode &&
       !AppEnv.devTools &&
-      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
-    final problem = releaseConfigProblem(buildAppConfig(), distribution: AppEnv.distribution);
+      (platform == TargetPlatform.android || platform == TargetPlatform.iOS)) {
+    final problem = releaseConfigProblem(buildAppConfig(), platform: platform);
     if (problem != null) {
       runApp(
         MaterialApp(
@@ -90,7 +92,7 @@ Future<void> main() async {
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Сборка собрана без ключей магазина.\n\n$problem'),
+                child: Text('${releaseProblemTitle(platform)}\n\n$problem'),
               ),
             ),
           ),

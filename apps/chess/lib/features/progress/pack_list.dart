@@ -6,6 +6,7 @@ import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_service.dart';
 import 'package:chess/core/ads/ads_coordinator.dart';
 import 'package:chess/core/analytics/analytics.dart';
+import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/board/piece_art.dart';
@@ -14,12 +15,12 @@ import 'package:chess/features/progress/styles_catalog.dart';
 import 'package:chess/features/settings/game_settings.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:chess_engine/chess_engine.dart' show Role, Side;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// На macOS рекламы нет (у Яндекса нет SDK для Mac) — наборы там бесплатно.
-bool get packsFree => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+/// На macOS рекламы нет (у Яндекса нет SDK для Mac) — наборы там бесплатно
+/// (см. [Distribution.packsFree]).
+bool _packsFree(WidgetRef ref) => ref.watch(appConfigProvider).distribution.packsFree;
 
 /// Вкладка «Наборы»: карточки наборов и заглушка «Скоро новый набор».
 class PackList extends StatelessWidget {
@@ -70,7 +71,7 @@ class _PackCard extends ConsumerWidget {
         ? '${pack.name.of(context)} · ${l.packModified}'
         : owned
         ? l.packOwned
-        : packsFree
+        : _packsFree(ref)
         ? l.packFree
         : l.packWatch(min(ads, need), need);
     final army = collectionItem(pack.pieces)?.key ?? 'classic';
@@ -237,7 +238,7 @@ class _PackSheetState extends ConsumerState<_PackSheet> {
         onPressed: intact ? null : _apply,
         child: Text(intact ? l.packChosen : (settings.packId == pack.id ? l.packRestore : l.packApply)),
       );
-    } else if (packsFree) {
+    } else if (_packsFree(ref)) {
       action = FilledButton(
         onPressed: () => ref.read(progressProvider.notifier).unlockPack(pack.id),
         child: Text(l.packFreeOpen),

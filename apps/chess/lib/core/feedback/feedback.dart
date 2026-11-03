@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chess/core/settings/core_settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
@@ -40,7 +41,12 @@ final class AssetSoundPlayer implements SoundPlayer {
   Future<AudioPlayer?> _player(Sfx s) => _players[s] ??= _load(s);
 
   Future<AudioPlayer?> _load(Sfx s) async {
-    final p = AudioPlayer();
+    // iOS: аудиосессией плеер не управляет. Её категория — `ambient`, её
+    // ставит `AppDelegate.swift`: звуки игры смешиваются с музыкальным
+    // приложением, не прерывают и не глушат его и молчат при беззвучном
+    // режиме. Иначе just_audio при первом звуке включает категорию `playback`
+    // и останавливает чужую музыку. Android и macOS — как было.
+    final p = AudioPlayer(handleAudioSessionActivation: defaultTargetPlatform != TargetPlatform.iOS);
     try {
       await p.setAsset('assets/sfx/${s.name}.wav');
       await p.setVolume(0.8);

@@ -9,6 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../golden/harness.dart' show app, setPhone, shell;
 
 void main() {
+  // Жест секрета есть только в сборке для RuStore (константа сборки).
+  setUp(() => debugSecretUnlockOverride = true);
+  tearDown(() => debugSecretUnlockOverride = null);
+
   testWidgets('10 нажатий по версии переключают секрет', (tester) async {
     await setPhone(tester);
     await tester.pumpWidget(app(const SettingsScreen()));

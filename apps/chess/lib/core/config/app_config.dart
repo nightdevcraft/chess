@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:chess/core/config/distribution.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+export 'package:chess/core/config/distribution.dart';
 
 /// Демо-блоки Яндекса: всегда отдают тестовую рекламу и ничего не
 /// зарабатывают. Настоящие идентификаторы в репозитории не лежат.
@@ -31,19 +33,19 @@ final class AppConfig {
     required this.channelPrefix,
     required this.privacyPolicyUrl,
     this.termsOfUseUrl = '',
+    this.distribution = Distribution.none,
+    this.allowDemo = false,
     this.adsEnabled = false,
     this.rewardedOnly = false,
     this.adUnits = const AdUnits(),
     this.metricaApiKey = '',
     this.remoteConfigUrl = '',
     this.supportEmail = '',
-    this.appStoreId = '',
-    this.platform,
   });
 
   final String appName;
 
-  /// applicationId, он же идентификатор в RuStore.
+  /// applicationId, он же идентификатор в RuStore и bundle ID у Apple.
   final String packageName;
 
   final String version;
@@ -54,7 +56,15 @@ final class AppConfig {
   final String privacyPolicyUrl;
   final String termsOfUseUrl;
 
-  /// Реклама есть в сборках для RuStore и App Store.
+  /// Реклама, метрика, оценка, ссылки на магазин — по сборке и платформе.
+  final Distribution distribution;
+
+  /// Внутренняя тестовая сборка с демо-ключами (`CHESS_ALLOW_DEMO=true`):
+  /// релиз без боевых ключей разрешён, в настройках видна пометка.
+  final bool allowDemo;
+
+  /// Реклама РСЯ: в магазинной сборке ([Distribution.ads]) и в дев-сборках
+  /// на телефоне (демо-ролики, см. `buildAppConfig`).
   final bool adsEnabled;
 
   /// Только ролики с вознаграждением (по нажатию игрока): без межстраничной
@@ -70,28 +80,16 @@ final class AppConfig {
 
   final String supportEmail;
 
-  /// Числовой id приложения в App Store (`apps.apple.com/app/id…`).
-  /// Пусто — ещё не заведено, на iOS ссылки ведут в RuStore.
-  final String appStoreId;
+  /// Магазин, из которого стоит приложение. Им подписаны «Оценить в …».
+  String get storeName => distribution.store == Store.appStore ? 'App Store' : 'RuStore';
 
-  /// Платформа для ссылок на магазин; `null` — текущая.
-  final TargetPlatform? platform;
+  /// Страница игры в магазине — в «Поделиться» стикером. Пусто — ссылки нет
+  /// (App Store до выпуска).
+  String get storePageUrl => distribution.storePageUrl;
 
-  bool get _apple {
-    final p = platform ?? defaultTargetPlatform;
-    return appStoreId.isNotEmpty && (p == TargetPlatform.iOS || p == TargetPlatform.macOS);
-  }
-
-  /// Магазин, из которого стоит приложение: на iOS и macOS — App Store,
-  /// иначе — RuStore. Им подписаны «Оценить в …» и ссылки «Поделиться».
-  String get storeName => _apple ? 'App Store' : 'RuStore';
-
-  /// Страница приложения в магазине — в «Поделиться» стикером.
-  String get storePageUrl =>
-      _apple ? 'https://apps.apple.com/app/id$appStoreId' : 'https://www.rustore.ru/catalog/app/$packageName';
-
-  /// Куда ведёт «Оценить»: в App Store — сразу форма отзыва.
-  String get rateUrl => _apple ? '$storePageUrl?action=write-review' : storePageUrl;
+  /// Куда ведёт «Оценить»: в App Store — сразу форма отзыва. Пусто — пункта
+  /// нет.
+  String get rateUrl => distribution.rateUrl;
 
   bool get hasTermsOfUse => termsOfUseUrl.isNotEmpty;
 }

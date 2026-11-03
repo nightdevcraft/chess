@@ -1,0 +1,6 @@
+/* Имя под иконкой и в системе (русский). */
+"CFBundleDisplayName" = "Шахматы";
+"CFBundleName" = "Шахматы";
+
+/* Текст системного окна App Tracking Transparency. */
+"NSUserTrackingUsageDescription" = "Разрешите, чтобы реклама была интереснее. Игра бесплатна и работает при любом ответе.";

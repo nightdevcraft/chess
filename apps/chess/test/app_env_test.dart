@@ -2,95 +2,237 @@ import 'dart:io';
 
 import 'package:chess/app/env.dart';
 import 'package:chess/core/config/app_config.dart';
+import 'package:chess/features/progress/styles_catalog.dart' show kShumokUrl;
+import 'package:chess/features/promo/cross_promo.dart' show kNardyUrl;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  // Сверяется только версия (до «+»): номер сборки меняется на каждую
+  // загрузку в магазин, версия может остаться прежней.
+  String? versionName(String pubspec) =>
+      RegExp(r'^version:\s*([0-9.]+)\+', multiLine: true).firstMatch(pubspec)?.group(1);
+
   test('версия в env.dart совпадает с pubspec.yaml', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    final m = RegExp(r'^version:\s*([0-9.]+)\+', multiLine: true).firstMatch(pubspec);
-    expect(m?.group(1), kAppVersion);
+    expect(versionName(File('pubspec.yaml').readAsStringSync()), kAppVersion);
   });
 
-  test('ссылки магазина: iOS с id — App Store, иначе RuStore', () {
-    AppConfig c(TargetPlatform p, String id) => AppConfig(
-      appName: 'Шахматы',
-      packageName: 'ru.nightdevcraft.chess',
-      version: kAppVersion,
-      channelPrefix: 'chess',
-      privacyPolicyUrl: 'https://example.com',
-      appStoreId: id,
-      platform: p,
-    );
-    expect(c(TargetPlatform.iOS, '123').storePageUrl, 'https://apps.apple.com/app/id123');
-    expect(c(TargetPlatform.iOS, '123').rateUrl, 'https://apps.apple.com/app/id123?action=write-review');
-    expect(c(TargetPlatform.iOS, '123').storeName, 'App Store');
-    expect(c(TargetPlatform.android, '123').storePageUrl, 'https://www.rustore.ru/catalog/app/ru.nightdevcraft.chess');
-    expect(c(TargetPlatform.iOS, '').storeName, 'RuStore');
+  test('новый номер сборки при той же версии сверку не ломает', () {
+    expect(versionName('name: chess\nversion: 1.0.3+4\n'), '1.0.3');
+    expect(versionName('name: chess\nversion: 1.0.3+12\n'), '1.0.3');
   });
 
-  group('проверка релизной сборки', () {
-    AppConfig config({String unit = 'R-M-1-2', String metrica = 'key', String appStoreId = ''}) => AppConfig(
-      appName: 'Нарды',
-      packageName: 'ru.nightdevcraft.nardy',
-      version: kAppVersion,
-      channelPrefix: 'nardy',
-      privacyPolicyUrl: 'https://example.com',
-      adsEnabled: true,
-      adUnits: AdUnits(rewarded: unit, interstitial: unit, banner: unit),
-      metricaApiKey: metrica,
-      appStoreId: appStoreId,
-    );
+  Distribution dist(String flag, TargetPlatform p, {String appStoreId = '', String shumok = '', String nardy = ''}) =>
+      Distribution.resolve(
+        flag: flag,
+        platform: p,
+        packageName: 'ru.nightdevcraft.chess',
+        appStoreId: appStoreId,
+        shumokAppStoreUrl: shumok,
+        shumokRuStoreUrl: kShumokUrl,
+        nardyAppStoreUrl: nardy,
+        nardyRuStoreUrl: kNardyUrl,
+      );
 
-    test('всё задано — сборку можно выпускать', () {
-      expect(releaseConfigProblem(config(), distribution: 'rustore'), isNull);
+  group('матрица «платформа × флаг»', () {
+    const android = TargetPlatform.android;
+    const ios = TargetPlatform.iOS;
+    const mac = TargetPlatform.macOS;
+    // Флаги, которыми можно ошибиться: чужой магазин, регистр, пробел, пусто.
+    const flags = ['rustore', 'appstore', 'default', '', 'RuStore', 'rustore ', 'app_store', 'mac', 'macappstore'];
+
+    test('реклама и метрика — только у своего флага на своей платформе', () {
+      for (final p in [android, ios, mac, TargetPlatform.windows, TargetPlatform.linux]) {
+        for (final f in flags) {
+          final d = dist(f, p);
+          final expected = (p == android && f == 'rustore') || (p == ios && f == 'appstore');
+          expect(d.ads, expected, reason: '$p × «$f»: реклама');
+          expect(d.metrica, expected, reason: '$p × «$f»: метрика');
+          expect(d.isStoreBuild, expected, reason: '$p × «$f»');
+        }
+      }
     });
 
-    test('App Store: нужны все блоки, как в RuStore', () {
-      expect(
-        releaseConfigProblem(
-          const AppConfig(
-            appName: 'Шахматы',
-            packageName: 'ru.nightdevcraft.chess',
-            version: kAppVersion,
-            channelPrefix: 'chess',
-            privacyPolicyUrl: 'https://example.com',
-            adsEnabled: true,
-            adUnits: AdUnits(rewarded: 'R-M-1-2'),
-            metricaApiKey: 'key',
-          ),
-          distribution: 'appstore',
-        ),
-        isNotNull,
-      );
-      expect(releaseConfigProblem(config(), distribution: 'appstore'), isNotNull, reason: 'нет id App Store');
-      expect(releaseConfigProblem(config(appStoreId: '6700000000'), distribution: 'appstore'), isNull,
-      );
+    test('ATT — только iOS с рекламой', () {
+      for (final p in [android, ios, mac]) {
+        for (final f in flags) {
+          expect(dist(f, p).trackingPrompt, p == ios && f == 'appstore', reason: '$p × «$f»');
+        }
+      }
     });
 
-    test('без CHESS_DIST=rustore — проблема', () {
-      expect(releaseConfigProblem(config(), distribution: 'default'), isNotNull);
+    test('секрет — только Android с rustore', () {
+      for (final p in [android, ios, mac]) {
+        for (final f in flags) {
+          expect(dist(f, p).secretUnlock, p == android && f == 'rustore', reason: '$p × «$f»');
+        }
+      }
     });
 
-    test('демо-блоки рекламы — проблема', () {
-      expect(
-        releaseConfigProblem(
-          const AppConfig(
-            appName: 'Нарды',
-            packageName: 'ru.nightdevcraft.nardy',
-            version: kAppVersion,
-            channelPrefix: 'nardy',
-            privacyPolicyUrl: 'https://example.com',
-            metricaApiKey: 'key',
-          ),
-          distribution: 'rustore',
-        ),
-        isNotNull,
-      );
+    test('Android: RuStore при любом флаге — оценка, страница, Шумок, Нарды', () {
+      for (final f in flags) {
+        final d = dist(f, android);
+        expect(d.store, Store.rustore);
+        expect(d.review, ReviewMethod.rustore);
+        expect(d.storePageUrl, 'https://www.rustore.ru/catalog/app/ru.nightdevcraft.chess');
+        expect(d.rateUrl, d.storePageUrl);
+        expect(d.shumokUrl, kShumokUrl);
+        expect(d.nardyUrl, kNardyUrl);
+        expect(d.packsFree, isFalse);
+      }
+    });
+
+    test('Apple: системное окно оценки; без appStoreId нет ни «Оценить», ни ссылки', () {
+      for (final p in [ios, mac]) {
+        for (final f in flags) {
+          final d = dist(f, p);
+          expect(d.store, Store.appStore);
+          expect(d.review, ReviewMethod.storeKit);
+          expect(d.rateUrl, isEmpty);
+          expect(d.storePageUrl, isEmpty);
+          expect(d.shumokUrl, isEmpty);
+          expect(d.nardyUrl, isEmpty, reason: 'кросс-промо Нард скрыто, пока нет ссылки App Store');
+        }
+      }
+    });
+
+    test('Apple с appStoreId и ссылкой на Шумок', () {
+      for (final p in [ios, mac]) {
+        final d = dist('appstore', p, appStoreId: '123456', shumok: 'https://apps.apple.com/app/id42', nardy: 'https://apps.apple.com/app/id7');
+        expect(d.storePageUrl, 'https://apps.apple.com/app/id123456');
+        expect(d.rateUrl, 'https://apps.apple.com/app/id123456?action=write-review');
+        expect(d.shumokUrl, 'https://apps.apple.com/app/id42');
+        expect(d.nardyUrl, 'https://apps.apple.com/app/id7');
+      }
+    });
+
+    test('macOS бесплатна при любом флаге', () {
+      for (final f in flags) {
+        final d = dist(f, mac);
+        expect(d.id, 'mac');
+        expect(d.ads || d.metrica || d.trackingPrompt || d.secretUnlock, isFalse);
+        expect(d.packsFree, isTrue, reason: 'наборы на Mac открыты без ролика');
+      }
+    });
+
+    test('наборы бесплатны только на macOS', () {
+      for (final p in [android, ios]) {
+        for (final f in flags) {
+          expect(dist(f, p).packsFree, isFalse, reason: '$p × «$f»');
+        }
+      }
+    });
+  });
+
+  group('проверка релизной сборки: платформа × флаг × ключи', () {
+    AppConfig config(
+      Distribution d, {
+      String unit = 'R-M-1-2',
+      String metrica = 'key',
+      bool allowDemo = false,
+    }) =>
+        AppConfig(
+          appName: 'Шахматы',
+          packageName: 'ru.nightdevcraft.chess',
+          version: kAppVersion,
+          channelPrefix: 'chess',
+          privacyPolicyUrl: 'https://example.com',
+          distribution: d,
+          allowDemo: allowDemo,
+          adUnits: AdUnits(rewarded: unit, interstitial: unit, banner: unit),
+          metricaApiKey: metrica,
+        );
+
+    const android = TargetPlatform.android;
+    const ios = TargetPlatform.iOS;
+
+    test('свой флаг и все ключи — сборку можно выпускать', () {
+      expect(releaseConfigProblem(config(dist('rustore', android)), platform: android), isNull);
+      expect(releaseConfigProblem(config(dist('appstore', ios)), platform: ios), isNull);
+    });
+
+    test('флаг чужой платформы или опечатка — проблема', () {
+      for (final (f, p) in [('appstore', android), ('rustore', ios), ('default', android), ('default', ios), ('AppStore', ios)]) {
+        final problem = releaseConfigProblem(config(dist(f, p)), platform: p);
+        expect(problem, isNotNull, reason: '$p × «$f»');
+        expect(problem, contains(p == ios ? 'appstore.local.json' : 'rustore.local.json'));
+      }
+    });
+
+    test('демо-блок или пустой блок — проблема', () {
+      for (final (f, p) in [('rustore', android), ('appstore', ios)]) {
+        expect(releaseConfigProblem(config(dist(f, p), unit: DemoAdUnits.rewarded), platform: p), isNotNull);
+        expect(releaseConfigProblem(config(dist(f, p), unit: ''), platform: p), isNotNull);
+      }
     });
 
     test('без ключа метрики — проблема', () {
-      expect(releaseConfigProblem(config(metrica: ''), distribution: 'rustore'), isNotNull);
+      for (final (f, p) in [('rustore', android), ('appstore', ios)]) {
+        expect(releaseConfigProblem(config(dist(f, p), metrica: ''), platform: p), isNotNull);
+      }
+    });
+
+    test('CHESS_ALLOW_DEMO на iOS снимает проверку ключей, но не флага', () {
+      expect(
+        releaseConfigProblem(config(dist('appstore', ios), unit: DemoAdUnits.rewarded, metrica: '', allowDemo: true), platform: ios),
+        isNull,
+      );
+      expect(releaseConfigProblem(config(dist('default', ios), allowDemo: true), platform: ios), isNotNull);
+    });
+
+    test('CHESS_ALLOW_DEMO на Android ничего не снимает: проверка как до App Store', () {
+      final d = dist('rustore', android);
+      expect(releaseConfigProblem(config(d, unit: DemoAdUnits.rewarded, allowDemo: true), platform: android), isNotNull);
+      expect(releaseConfigProblem(config(d, unit: '', allowDemo: true), platform: android), isNotNull);
+      expect(releaseConfigProblem(config(d, metrica: '', allowDemo: true), platform: android), isNotNull);
+      expect(releaseConfigProblem(config(d, allowDemo: true), platform: android), isNull);
+    });
+
+    test('заголовок экрана с причиной — по магазину платформы', () {
+      expect(releaseProblemTitle(android), 'Сборка собрана без ключей RuStore.');
+      expect(releaseProblemTitle(ios), 'Сборка собрана без ключей App Store.');
+    });
+  });
+
+  group('buildAppConfig', () {
+    tearDown(() => debugDevToolsOverride = null);
+
+    test('без флага (как в тестах) — ни рекламы, ни метрики ни на одной платформе', () {
+      debugDevToolsOverride = false;
+      for (final p in TargetPlatform.values) {
+        final c = buildAppConfig(platform: p);
+        expect(c.distribution.ads, isFalse, reason: '$p');
+        expect(c.metricaApiKey, isEmpty, reason: '$p');
+      }
+    });
+
+    test('дев-сборка: демо-ролики на телефоне, на Mac рекламы нет', () {
+      debugDevToolsOverride = true;
+      for (final p in TargetPlatform.values) {
+        final c = buildAppConfig(platform: p);
+        final phone = p == TargetPlatform.android || p == TargetPlatform.iOS;
+        expect(c.adsEnabled, phone, reason: '$p');
+        expect(c.rewardedOnly, isTrue, reason: '$p');
+        expect(c.adUnits.rewarded, DemoAdUnits.rewarded);
+      }
+    });
+
+    test('без флага в релизе — рекламы нет', () {
+      debugDevToolsOverride = false;
+      for (final p in TargetPlatform.values) {
+        expect(buildAppConfig(platform: p).adsEnabled, isFalse, reason: '$p');
+      }
+    });
+
+    test('macOS: ключ метрики не попадает в конфиг', () {
+      debugDevToolsOverride = false;
+      expect(buildAppConfig(platform: TargetPlatform.macOS).metricaApiKey, isEmpty);
+    });
+
+    test('CHESS_ALLOW_DEMO доходит до конфига только на iOS: пометки «Демо-ключи» нет на Android и macOS', () {
+      for (final p in TargetPlatform.values) {
+        expect(buildAppConfig(platform: p, allowDemo: true).allowDemo, p == TargetPlatform.iOS, reason: '$p');
+      }
     });
   });
 }
