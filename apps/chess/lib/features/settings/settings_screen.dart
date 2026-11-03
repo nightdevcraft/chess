@@ -8,7 +8,9 @@ import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/notifications/local_notifications.dart';
 import 'package:chess/core/platform/external_links.dart';
+import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
+import 'package:chess/features/progress/styles_catalog.dart';
 import 'package:chess/features/promo/cross_promo.dart';
 import 'package:chess/features/reminders/reminders.dart';
 import 'package:chess/features/settings/dev_notification_tile.dart';
@@ -283,6 +285,8 @@ class _VersionRowState extends ConsumerState<_VersionRow> {
   Timer? _reset;
 
   void _onTap() {
+    // В релизе — только когда разрешено удалённым конфигом.
+    if (!kDevTools && !secretTapsAllowed(ref.read(remoteConfigProvider).app)) return;
     _reset?.cancel();
     _count++;
     if (_count < _taps) {

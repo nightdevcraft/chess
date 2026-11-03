@@ -109,3 +109,7 @@ __pycache__/
 **/test/golden/failures/
 # Вывод симулятора
 /tools/sim/out/
+
+# Промпты раннера и справка
+/docs/apple/prompts/
+/docs/apple/reference/

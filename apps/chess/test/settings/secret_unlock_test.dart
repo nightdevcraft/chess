@@ -1,10 +1,12 @@
+import 'package:chess/app/env.dart';
 import 'package:chess/core/settings/core_settings.dart';
+import 'package:chess/core/storage/kv_store.dart';
 import 'package:chess/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../golden/harness.dart' show app, setPhone;
+import '../golden/harness.dart' show app, setPhone, shell;
 
 void main() {
   testWidgets('10 нажатий по версии переключают секрет', (tester) async {
@@ -16,9 +18,8 @@ void main() {
     await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
     await tester.pump();
 
-    bool unlocked() => ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)))
-        .read(coreSettingsProvider)
-        .unlockAll;
+    bool unlocked() =>
+        ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))).read(coreSettingsProvider).unlockAll;
 
     Future<void> taps(int n) async {
       for (var i = 0; i < n; i++) {
@@ -55,5 +56,48 @@ void main() {
 
     // Досматриваем: таймер сброса и снекбары не должны остаться висеть.
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  group('в релизе — по удалённому конфигу', () {
+    setUp(() => debugDevToolsOverride = false);
+    tearDown(() => debugDevToolsOverride = null);
+
+    Future<bool> tenTaps(WidgetTester tester, MemoryKvStore kv) async {
+      await setPhone(tester);
+      await tester.pumpWidget(app(const SettingsScreen(), kv: kv));
+      await tester.pump(const Duration(milliseconds: 400));
+      final row = find.byKey(kSettingsVersionRowKey);
+      await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+      for (var i = 0; i < 10; i++) {
+        await tester.tap(row);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      final on = ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      ).read(coreSettingsProvider).unlockAll;
+      await tester.pump(const Duration(seconds: 6));
+      return on;
+    }
+
+    testWidgets('без secretTaps — 10 нажатий ничего не делают', (tester) async {
+      expect(await tenTaps(tester, MemoryKvStore()), isFalse);
+    });
+
+    testWidgets('secretTaps: true — включают', (tester) async {
+      final kv = MemoryKvStore()..put('core.remoteConfig.raw', '{"app": {"secretTaps": true}}');
+      expect(await tenTaps(tester, kv), isTrue);
+    });
+
+    testWidgets('secretReset: true — режим выключается на старте', (tester) async {
+      final kv = MemoryKvStore()
+        ..put('core.unlockAll', true)
+        ..put('core.remoteConfig.raw', '{"app": {"secretReset": true}}');
+      await setPhone(tester);
+      await tester.pumpWidget(shell(kv: kv));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(kv.get<bool>('core.unlockAll'), isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 6));
+    });
   });
 }

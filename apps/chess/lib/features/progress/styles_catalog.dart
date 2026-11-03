@@ -578,6 +578,14 @@ final class StylePack {
   ];
 }
 
+/// Режим «для своих» (10 нажатий на «Версию»): в релизе включается, только
+/// пока в удалённом конфиге `"app": {"secretTaps": true}`. Включил у себя —
+/// верни `false`: у включивших режим останется, новым не откроется.
+bool secretTapsAllowed(Map<String, Object?> app) => app['secretTaps'] == true;
+
+/// `"app": {"secretReset": true}` — выключить режим «для своих» у всех.
+bool secretReset(Map<String, Object?> app) => app['secretReset'] == true;
+
 /// Бесплатных откатов хода за партию против компьютера; дальше — за ролик.
 /// Удалённый конфиг: `"app": {"freeTakeBacks": 3}` (см. [freeTakeBacks]).
 const int kFreeTakeBacks = 3;

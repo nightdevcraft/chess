@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:adaptive_nav/adaptive_nav.dart';
+import 'package:chess/app/env.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/app_shell.dart';
 import 'package:chess/app/orientation_policy.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/core/feedback/feedback.dart';
+import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/progress/achievements.dart';
@@ -32,6 +34,16 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _resetSecret(ref.read(remoteConfigProvider).app);
+    });
+  }
+
+  /// `secretReset` в удалённом конфиге — режим «для своих» выключается у всех.
+  void _resetSecret(Map<String, Object?> app) {
+    if (kDevTools || !secretReset(app)) return;
+    final s = ref.read(coreSettingsProvider.notifier);
+    if (ref.read(coreSettingsProvider).unlockAll) s.toggleUnlockAll();
   }
 
   /// Ушли в фон — прогресс уже сохранён, самое время перепланировать
@@ -83,6 +95,7 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     // Только переключатель в настройках: тема доски размер текста не меняет.
     final large = ref.watch(coreSettingsProvider.select((s) => s.largeUi));
     final localeSetting = ref.watch(coreSettingsProvider.select((s) => s.locale));
+    ref.listen(remoteConfigProvider.select((c) => c.app), (_, app) => _resetSecret(app));
     ref.listen(progressNewsProvider, (_, news) {
       if (news.isEmpty) return;
       final d = ref.read(progressNewsProvider.notifier).pop();
@@ -94,10 +107,8 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
       final l = AppLocalizations.of(messenger.context);
       final lang = messenger.context.lang;
       final parts = [
-        for (final id in d.achievements)
-          l.navToastAchievement(achievementById(id)?.title.get(lang) ?? id),
-        for (final id in d.styles)
-          l.navToastStyle(collectionItemName(id, ref.read(themesProvider), lang)),
+        for (final id in d.achievements) l.navToastAchievement(achievementById(id)?.title.get(lang) ?? id),
+        for (final id in d.styles) l.navToastStyle(collectionItemName(id, ref.read(themesProvider), lang)),
         if (d.hints > 0) l.navToastHints(d.hints),
       ];
       if (parts.isEmpty) return;
@@ -108,20 +119,22 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
       ref.read(gameFeedbackProvider).unlock();
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          duration: const Duration(milliseconds: 2800),
-          content: Row(
-            children: [
-              // Открылся стикер — он сам и есть иконка тоста.
-              if (sticker != null)
-                SizedBox.square(dimension: 40, child: StickerImage(sticker))
-              else
-                Icon(Icons.emoji_events_rounded, color: theme.accentText),
-              const SizedBox(width: 12),
-              Expanded(child: Text(parts.join('\n'))),
-            ],
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(milliseconds: 2800),
+            content: Row(
+              children: [
+                // Открылся стикер — он сам и есть иконка тоста.
+                if (sticker != null)
+                  SizedBox.square(dimension: 40, child: StickerImage(sticker))
+                else
+                  Icon(Icons.emoji_events_rounded, color: theme.accentText),
+                const SizedBox(width: 12),
+                Expanded(child: Text(parts.join('\n'))),
+              ],
+            ),
           ),
-        ));
+        );
     });
     return AppNav(
       delegate: _delegate,
@@ -146,13 +159,10 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
           backButtonDispatcher: _back,
           builder: (context, child) {
             final mq = MediaQuery.of(context);
-            final scaled = large
-                ? mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.15))
-                : mq;
+            final scaled = large ? mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.15)) : mq;
             return AnnotatedRegion<SystemUiOverlayStyle>(
               // Иконки строки состояния под тему: на светлых — тёмные.
-              value: (theme.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
-                  .copyWith(
+              value: (theme.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
                 statusBarColor: Colors.transparent,
                 systemNavigationBarColor: Colors.transparent,
               ),
