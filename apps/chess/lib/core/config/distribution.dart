@@ -16,6 +16,12 @@ enum ReviewMethod {
   storePage,
 }
 
+/// Ссылки на наши другие приложения (Нарды, Шумок) в сборках Apple. Первый
+/// выпуск в App Store идёт без них: даже если ссылку App Store впишут в
+/// `env.dart`, строки в настройках и карточек под стикерами не будет.
+/// Включаем в одном из следующих обновлений. На Android — как было.
+const bool kAppleCrossPromo = false;
+
 /// Всё, чем сборки отличаются друг от друга: реклама, метрика, оценка,
 /// ссылки на магазин, кросс-промо, секрет «для своих» и бесплатные наборы.
 /// Решается один раз, из флага сборки (`CHESS_DIST`) и платформы, в
@@ -65,10 +71,12 @@ final class Distribution {
   /// Пункт «Оценить» в настройках. Пусто — пункта нет.
   final String rateUrl;
 
-  /// Карточка Шумка под стикером «Спать пора». Пусто — карточки нет.
+  /// Карточка Шумка под стикером «Спать пора». Пусто — карточки нет. В
+  /// сборках Apple пусто, пока выключен [kAppleCrossPromo].
   final String shumokUrl;
 
   /// Нарды: строка в настройках и карточка под стикером «Мат!». Пусто — нет.
+  /// В сборках Apple пусто, пока выключен [kAppleCrossPromo].
   final String nardyUrl;
 
   /// Секрет «для своих» (10 нажатий по версии). Только Android с `rustore`.
@@ -115,6 +123,7 @@ final class Distribution {
         );
       case TargetPlatform.iOS:
         final store = flag == 'appstore';
+        const promo = kAppleCrossPromo;
         return Distribution(
           id: store ? 'appstore' : 'none',
           store: Store.appStore,
@@ -124,18 +133,19 @@ final class Distribution {
           trackingPrompt: store,
           storePageUrl: appStorePage,
           rateUrl: appStoreRate,
-          shumokUrl: shumokAppStoreUrl,
-          nardyUrl: nardyAppStoreUrl,
+          shumokUrl: promo ? shumokAppStoreUrl : '',
+          nardyUrl: promo ? nardyAppStoreUrl : '',
         );
       case TargetPlatform.macOS:
+        const promo = kAppleCrossPromo;
         return Distribution(
           id: 'mac',
           store: Store.appStore,
           review: ReviewMethod.storeKit,
           storePageUrl: appStorePage,
           rateUrl: appStoreRate,
-          shumokUrl: shumokAppStoreUrl,
-          nardyUrl: nardyAppStoreUrl,
+          shumokUrl: promo ? shumokAppStoreUrl : '',
+          nardyUrl: promo ? nardyAppStoreUrl : '',
           packsFree: true,
         );
       case TargetPlatform.fuchsia:

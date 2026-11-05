@@ -1,10 +1,10 @@
-App Review notes — Chess (iOS and macOS)
+App Review notes — Chess (iOS)
 
 No account is needed. The game works fully offline: classic chess against
 the computer or with a friend on one device, a tutorial and chess puzzles.
 There is no money in the game: no bets, no prizes, no in-app purchases.
 
-ADS (Yandex Mobile Ads, iOS only)
+ADS (Yandex Mobile Ads)
 - Interstitial: only between games, after the result screen is closed, and
   limited by frequency rules (not in the first minutes after launch, not after
   every game). Never during a game.
@@ -28,11 +28,6 @@ several such videos; the progress is shown on the pack card.
 TWO PLAYERS MODE
 Play -> "Two players": two people take turns on one device. This mode has no
 ads at all.
-
-MAC
-The Mac version has no ads and collects no data: no ad SDK and no analytics
-are called. All packs and styles that are unlocked by videos on iOS are free
-on the Mac. "Settings…" (Cmd+,) in the app menu opens the settings.
 
 ENGINE
 The computer opponent is Stockfish (GPLv3), built into the app; the app's own

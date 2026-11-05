@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:adaptive_nav/adaptive_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/app_shell.dart';
+import 'package:chess/app/nav/section_hub.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -45,7 +48,7 @@ abstract interface class AppNavigator {
 
 AppNavigator navOf(BuildContext context) {
   final d = AppNav.maybeOf(context);
-  return d == null ? _PlainNavigator(context) : _ShellNavigator(d);
+  return d == null ? _PlainNavigator(context) : _ShellNavigator(d, sectionsPushOverMenu(context));
 }
 
 const List<AppRoute> kBranchRoots = [
@@ -60,9 +63,12 @@ const List<AppRoute> kBranchRoots = [
 ];
 
 final class _ShellNavigator implements AppNavigator {
-  _ShellNavigator(this.d);
+  _ShellNavigator(this.d, this.overMenu);
 
   final AdaptiveRouterDelegate<AppRoute> d;
+
+  /// iOS, телефонная раскладка: раздел — поверх меню ([sectionsPushOverMenu]).
+  final bool overMenu;
 
   @override
   Future<Object?> push(AppRoute route) => d.push(route);
@@ -73,8 +79,16 @@ final class _ShellNavigator implements AppNavigator {
   @override
   Future<bool> pop() => d.pop();
 
+  /// На iOS в телефонной раскладке раздел из меню — push с системным
+  /// переходом: свайп от левого края возвращает в меню. Иначе — ветка.
   @override
-  Future<void> open(int branch) => d.goBranch(branch);
+  Future<void> open(int branch) async {
+    if (overMenu && branch != AppBranch.play && d.state.activeBranch == AppBranch.play) {
+      unawaited(d.push(kBranchRoots[branch], transition: AppTransition.platform));
+      return;
+    }
+    await d.goBranch(branch);
+  }
 }
 
 final class _PlainNavigator implements AppNavigator {
@@ -103,17 +117,28 @@ final class _PlainNavigator implements AppNavigator {
 /// «Назад» в шапке корня раздела на телефоне: разделы там — ветки без
 /// панели, и вернуться можно только в главное меню. В широкой раскладке
 /// разделы переключает панель, стрелка не нужна.
+///
+/// Раздел, открытый поверх меню (iOS, [sectionsPushOverMenu]), — та же
+/// стрелка «В меню», только она снимает экран, а не меняет ветку.
 Widget? shellLeading(BuildContext context) {
   // iPhone Duo: «В меню» стоит в системной колонке (ScreenToolbar).
   if (ToolbarVertical.of(context)) return null;
-  if (Navigator.of(context).canPop()) return null;
-  final d = AppNav.maybeOf(context);
-  if (d == null || isWideShell(context)) return null;
+  final back = _toMenu(context);
+  if (back == null) return null;
   return IconButton(
     icon: const Icon(Icons.arrow_back_rounded),
     tooltip: context.l10n.navBackToMenu,
-    onPressed: () => d.goBranch(AppBranch.play),
+    onPressed: back,
   );
+}
+
+/// Что делает «В меню» на экране [context]; `null` — кнопки нет.
+VoidCallback? _toMenu(BuildContext context) {
+  final d = AppNav.maybeOf(context);
+  if (d == null) return null;
+  if (isSectionOverMenu(context, d)) return () => unawaited(d.pop());
+  if (Navigator.of(context).canPop() || isWideShell(context)) return null;
+  return () => unawaited(d.goBranch(AppBranch.play));
 }
 
 /// Шапка экрана, описанная через [PaneToolbar]: на iPhone Duo её кнопки
@@ -134,14 +159,13 @@ class ScreenToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = AppNav.maybeOf(context);
-    final toMenu = d != null && !Navigator.of(context).canPop() && !isWideShell(context);
+    final toMenu = _toMenu(context);
     return PaneToolbar(
-      navigation: toMenu
+      navigation: toMenu != null
           ? PaneToolbarItem(
               icon: Icons.arrow_back_rounded,
               label: context.l10n.navBackToMenu,
-              onPressed: () => d.goBranch(AppBranch.play),
+              onPressed: toMenu,
             )
           : null,
       builder: (context, toolbar) => builder(context, toolbar.isVertical),

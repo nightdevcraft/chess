@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:adaptive_nav_ios/adaptive_nav_ios.dart';
 import 'package:chess/app/app.dart';
 import 'package:chess/app/env.dart';
 import 'package:chess/app/orientation_policy.dart';
+import 'package:chess/app/splash.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/core/about/licenses.dart';
 import 'package:chess/core/analytics/analytics.dart';
@@ -32,7 +34,14 @@ void _report(Object e, StackTrace? s, String where) {
 }
 
 Future<void> main() async {
+  // Нативный кадр запуска уже на экране: отсюда считается порог экрана
+  // запуска внутри Flutter (kSplashMinimum).
+  final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  // iOS и macOS: картинка для первого кадра Flutter декодируется, пока идёт
+  // остальная подготовка.
+  final splashImage =
+      splashShownOn(defaultTargetPlatform) ? loadSplashImage(rootBundle) : Future<ui.Image?>.value();
 
   // Ни одна ошибка не пропадает молча: в консоль и в метрику. Асинхронные
   // (unawaited-цепочки) не роняют приложение.
@@ -99,6 +108,7 @@ Future<void> main() async {
           ),
         ),
       );
+      signalMacFirstFrame();
       return;
     }
   }
@@ -143,14 +153,15 @@ Future<void> main() async {
 
   await optionalStep('оценка приложения', () => container.read(ratePromptPolicyProvider).onLaunch());
 
-  runApp(
-    UncontrolledProviderScope(
-      container: container,
-      // iPhone Duo: сторона системной колонки, статус-зона и сгиб — из UIKit.
-      // На других платформах провайдер ничего не делает.
-      child: const DuoGeometryProvider(child: ChessApp()),
-    ),
+  final app = UncontrolledProviderScope(
+    container: container,
+    // iPhone Duo: сторона системной колонки, статус-зона и сгиб — из UIKit.
+    // На других платформах провайдер ничего не делает.
+    child: const DuoGeometryProvider(child: ChessApp()),
   );
+  final splash = await splashImage;
+  runApp(splash == null ? app : SplashGate(image: splash, shownFor: launch.elapsed, child: app));
+  signalMacFirstFrame();
 
   // Свежий конфиг — после первого кадра: сеть не стоит между запуском и
   // экраном. Рекламы при открытии в игре нет намеренно: раздражает сильнее

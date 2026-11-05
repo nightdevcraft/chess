@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _font(String family, String path) async {
@@ -123,9 +124,18 @@ Widget app(
   );
 }
 
-/// Приложение целиком — с шеллом, боковой панелью и маршрутами.
-Widget shell({KvStore? kv, String lang = 'ru', AppConfig? config, EngineService? engine}) => ProviderScope(
+/// Приложение целиком — с шеллом, боковой панелью и маршрутами. [overrides]
+/// — сверх обычных (например, готовая тема для кадров стора).
+Widget shell({
+  KvStore? kv,
+  String lang = 'ru',
+  AppConfig? config,
+  EngineService? engine,
+  List<Override> overrides = const [],
+}) =>
+    ProviderScope(
       overrides: [
+        ...overrides,
         appConfigProvider.overrideWithValue(config ?? _config),
         // ИИ — заглушка: мгновенный ход без Stockfish.
         engineServiceProvider.overrideWithValue(engine ?? StubEngine()),

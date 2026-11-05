@@ -1,0 +1,14 @@
+{
+  "name": "chess-store-art",
+  "private": true,
+  "description": "Графика App Store: заголовок, результаты поиска, экран запуска (HTML + Playwright).",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/onest": "5.3.1",
+    "@fontsource/unbounded": "5.3.0",
+    "playwright": "1.64.1"
+  }
+}

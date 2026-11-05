@@ -2,6 +2,7 @@ import 'package:adaptive_nav/adaptive_nav.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/duo_frame.dart';
+import 'package:chess/app/nav/section_hub.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -39,7 +40,10 @@ NavState<AppRoute> buildInitialNavState() => NavState<AppRoute>(
 ///   из него и возвращаются в него;
 /// * планшет и окно macOS — боковая панель с разделами, партия — на весь
 ///   экран поверх панели.
-AdaptiveShellConfig<AppRoute> buildShellConfig() {
+///
+/// [hub] — перенос раздела между меню и его веткой при смене раскладки
+/// ([SectionHub]).
+AdaptiveShellConfig<AppRoute> buildShellConfig({SectionHub? hub}) {
   BranchConfig<AppRoute> branch(String id, IconData icon, String label) =>
       BranchConfig<AppRoute>(
         id: id,
@@ -63,6 +67,7 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
     // приложение. «Правила», открытые из настроек поверх них, закрываются
     // обычным «назад»: сначала снимаются экраны ветки.
     backToBranch: AppBranch.play,
+    redirect: hub?.redirect,
     branchFadeDuration: const Duration(milliseconds: 180),
     // Повторное нажатие на текущий раздел панели ничего не делает — как до
     // 0.15: открытый урок, задача или партия не закрываются сами.

@@ -69,6 +69,8 @@ flutter:
     - assets/backdrops/
     - assets/sfx/
     - assets/stickers/
+    # Экран запуска iOS и macOS (lib/app/splash.dart).
+    - assets/splash/
   fonts:
     - family: Onest
       fonts:

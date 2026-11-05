@@ -1,15 +1,26 @@
 @Tags(['golden'])
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show File;
 
+import 'package:adaptive_nav/adaptive_nav.dart' show ChromePlacement;
+import 'package:chess/app/env.dart';
+import 'package:chess/app/nav/app_nav.dart';
+import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/theme.dart';
 import 'package:chess/core/storage/kv_store.dart';
+import 'package:chess/features/board/board_painter.dart';
 import 'package:chess/features/board/board_theme.dart';
+import 'package:chess/features/board/board_view.dart';
 import 'package:chess/features/board/piece_art.dart';
+import 'package:chess/features/content/tips.dart';
 import 'package:chess/features/events/seasonal_events.dart';
+import 'package:chess/features/game/engine_service.dart';
 import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_controller.dart';
+import 'package:chess/features/menu/menu_screen.dart';
 import 'package:chess/features/progress/styles_screen.dart';
 import 'package:chess/features/puzzles/puzzles_screen.dart';
 import 'package:chess/features/tutorial/tutorial_screen.dart';
@@ -17,6 +28,8 @@ import 'package:chess_engine/chess_engine.dart' hide File;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../golden/duo_test.dart' show savedMatch;
+import '../golden/foldables.dart';
 import '../golden/harness.dart';
 
 /// Кадры для карточки RuStore: телефон 390×720 при ×3 (1170×2160) — без пустоты над доской и
@@ -163,43 +176,52 @@ void main() {
 }
 
 // ---------------------------------------------------------------------------
-// App Store и Mac App Store: те же сцены, подписи и оформление, что на
-// слайдах RuStore (store/rustore_chess/*.jpg), во всех размерах Connect.
-// Исходников слайдов RuStore нет — подписи переписаны с JPG, оформление
-// повторено по ним: фон цвета темы, заголовок (вторая строка — акцентом),
-// подзаголовок, стикер, кадр приложения в скруглённой рамке.
+// App Store и Mac App Store: те же сцены и подписи, что на слайдах RuStore
+// (store/rustore_chess/*.jpg), во всех размерах Connect.
+//
+// Здесь — только кадры приложения, без оформления:
+// store/appstore/_frames/<ru|en>/<устройство>/NN.png и manifest.json с
+// подписями, цветами фона, стикерами и геометрией. Слайды из них собирает
+// HTML + Playwright (tool/store_art/render.mjs): шрифты Unbounded и Onest,
+// стикер, фон, рамка, системная колонка iPhone Duo.
+//
+// iPhone Duo снимается приложением целиком — с шеллом и позой Duo, как в
+// test/golden/duo_test.dart: кнопки экрана стоят в системной колонке, как на
+// устройстве. Часы, Wi-Fi и батарею (их рисует система) дорисовывает HTML.
 //
 // Не входят в обычный прогон (тег `appstore` пропускается в dart_test.yaml).
-// Запуск: tool/make_screenshots.sh → store/appstore/<ru|en>/<устройство>/NN.png.
+// Запуск: tool/make_screenshots.sh.
 // ---------------------------------------------------------------------------
 
-/// Устройство Connect: холст слайда в логических точках и плотность (холст ×
-/// плотность = размер Connect), раскладка слайда и окно приложения в рамке.
+/// Устройство Connect: окно приложения в рамке (логические точки) и
+/// плотность кадра. Размер слайда — в render.mjs.
 final class ShotDevice {
-  const ShotDevice(this.id, this.canvas, this.dpr, this.appWindow, {this.landscape = false});
+  const ShotDevice(this.id, this.window, this.dpr, {this.landscape = false, this.duo});
 
   final String id;
-  final Size canvas;
-  final double dpr;
 
   /// Окно приложения в рамке: в нём строится раскладка экрана.
-  final Size appWindow;
+  final Size window;
+  final double dpr;
 
   /// Слайд как у планшета RuStore: текст слева, кадр справа.
   final bool landscape;
+
+  /// Поза iPhone Duo: кадр — экран целиком, с системной колонкой.
+  final DuoPose? duo;
 }
 
 const kShotDevices = [
-  // iPhone 6.9": 1206 × 2622.
-  ShotDevice('iphone', Size(402, 874), 3, Size(402, 720)),
+  // iPhone 6.9": слайд 1206 × 2622, строка статуса срезана.
+  ShotDevice('iphone', Size(402, 720), 3),
   // iPad 13": 2064 × 2752 и 2752 × 2064.
-  ShotDevice('ipad', Size(1032, 1376), 2, Size(744, 1000)),
-  ShotDevice('ipad-landscape', Size(1376, 1032), 2, Size(1280, 800), landscape: true),
+  ShotDevice('ipad', Size(744, 1000), 3),
+  ShotDevice('ipad-landscape', Size(1280, 800), 2, landscape: true),
   // iPhone Duo: сложен 1398 × 2034 (внешний экран), раскрыт 2853 × 2007.
-  ShotDevice('duo-folded', Size(466, 678), 3, Size(466, 640)),
-  ShotDevice('duo-unfolded', Size(951, 669), 3, Size(1280, 800), landscape: true),
-  // Mac: 2880 × 1800.
-  ShotDevice('mac', Size(1440, 900), 2, Size(1280, 800), landscape: true),
+  ShotDevice('duo-folded', Size(466, 678), 3, duo: kDuoPoseOuterPortrait),
+  ShotDevice('duo-unfolded', Size(951, 669), 3, landscape: true, duo: kDuoPoseInnerLandscape),
+  // Mac (следующее обновление): 2880 × 1800.
+  ShotDevice('mac', Size(1280, 800), 2, landscape: true),
 ];
 
 /// Слайд: подписи (ru, en), тема фона, стикеры.
@@ -236,8 +258,10 @@ const kShotSlides = [
       ('Play', 'for two', 'On one device —\nfacing each other')),
 ];
 
-/// Экран приложения для слайда [n]: сцена та же, что у кадра RuStore. [after]
-/// — действие после первого кадра (вкладка, шаг урока).
+const _frames = '../../store/appstore/_frames';
+
+String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
 Future<(Widget, Future<void> Function(WidgetTester)?)> _scene(WidgetTester tester, String n, String lang) async {
   Future<MatchController> fromFen(String fen, {HintChooser? hinter}) async {
     final c = MatchController.fromPosition(fen: fen, level: BotLevel.amateur, wait: (_) async {}, hinter: hinter ?? quickHint);
@@ -311,162 +335,221 @@ Future<(Widget, Future<void> Function(WidgetTester)?)> _scene(WidgetTester teste
   throw ArgumentError(n);
 }
 
-/// Слайд в духе RuStore: фон темы с мягким градиентом, заголовок Onest (вторая
-/// часть — акцентом), подзаголовок, стикер и кадр приложения в рамке.
-class _Slide extends StatelessWidget {
-  const _Slide({required this.device, required this.slide, required this.lang, required this.theme, required this.screen});
 
-  final ShotDevice device;
-  final ShotSlide slide;
-  final String lang;
-  final BoardTheme theme;
-  final Widget screen;
-
+/// ИИ для кадра 01 на Duo: подсказка — тот же ход, что на слайде RuStore.
+class _HintEngine extends StubEngine {
   @override
-  Widget build(BuildContext context) {
-    final c = device.canvas;
-    final (white, accent, sub) = lang == 'ru' ? slide.ru : slide.en;
-    // Акцент заголовка на всех слайдах RuStore один — оранжевый «Ночи».
-    const themes0Accent = Color(0xFFF2B35B);
-    final unit = device.landscape ? c.height / 720 : c.width / 390;
-    final title = Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: '$white\n'),
-          TextSpan(text: accent, style: TextStyle(color: themes0Accent)),
-        ],
+  Future<NormalMove?> hint(ChessGame game) async => game.parseUci('f3g5');
+}
+
+/// Тема кадра, как её собрал бы `currentThemeProvider` в приложении.
+Future<BoardTheme> _theme(WidgetTester tester, String id, {String? army}) async {
+  final (art, tex) = (await tester.runAsync(() async => (army == null ? null : await loadArmy(army), await loadTexture(id))))!;
+  final plain = loadThemes()[id]!.withTexture(tex);
+  return art == null ? plain : plain.withCosmetics(pieceArt: art, battleArt: art);
+}
+
+/// Кадр Duo: приложение целиком в позе [pose], сцена [n] открыта так же, как
+/// её открыл бы игрок, — из меню и шелла.
+Future<void> _duoScene(WidgetTester tester, String n, String lang, DuoPose pose) async {
+  pose.apply(tester, dpr: 3);
+  KvStore kv = MemoryKvStore();
+  EngineService engine = StubEngine();
+  BoardTheme? theme;
+  AppRoute? route;
+  Future<void> Function()? after;
+
+  Future<void> settle([int steps = 6]) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  switch (n) {
+    case '01':
+      kv = await savedMatch(tester, fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 5 6');
+      engine = _HintEngine();
+      route = const GameRoute(ResumeMatch());
+      after = () async {
+        await tester.tap(find.byIcon(Icons.lightbulb_outline_rounded).first);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        // Первая подсказка открывает стикер — его тост уходит за 2,8 с.
+        await settle(14);
+      };
+    case '02' || '03':
+      kv = await savedMatch(tester, fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5');
+      theme = n == '02' ? await _theme(tester, 'forum', army: 'romans') : await _theme(tester, 'forest', army: 'elves');
+      route = const GameRoute(ResumeMatch());
+    case '04':
+      route = const LessonRoute(2);
+      after = () async {
+        await tester.tap(find.byType(FilledButton).last);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pump(const Duration(milliseconds: 600));
+      };
+    case '05':
+      final list = [
+        for (final j in (jsonDecode(File('assets/content/puzzles.json').readAsStringSync()) as Map)['puzzles'] as List)
+          Puzzle.fromJson(j)!,
+      ];
+      route = PuzzleRoute(list.indexWhere((p) => p.theme == 'mate2' && p.side == Side.white));
+    case '06' || '07':
+      await kv.put('core.unlockAll', true);
+      after = () async {
+        unawaited(navOf(tester.element(find.byType(HomeScreen))).open(AppBranch.styles));
+        await settle();
+        final tabFinder = find.byType(Tab).at(n == '06' ? 1 : 5);
+        await tester.ensureVisible(tabFinder);
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(tabFinder);
+        await settle(4);
+      };
+    case '08':
+      final c = MatchController.duo(wait: (_) async {});
+      await tester.runAsync(() async {
+        await c.start();
+        for (final m in ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4']) {
+          c.tapSquare(Square.fromName(m.substring(0, 2)));
+          c.tapSquare(Square.fromName(m.substring(2)));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
+      await kv.put('match.duo', jsonEncode(c.toJson()));
+      c.dispose();
+      theme = await _theme(tester, 'walnut');
+      route = const GameRoute(ResumeMatch(duo: true));
+  }
+  await tester.pumpWidget(
+    pose.wrap(
+      shell(
+        kv: kv,
+        lang: lang,
+        engine: engine,
+        overrides: [if (theme != null) currentThemeProvider.overrideWithValue(theme)],
       ),
-      style: TextStyle(fontFamily: 'Onest', fontWeight: FontWeight.w800, fontSize: (device.landscape ? 44 : 33) * unit, height: 1.1, color: Colors.white),
-    );
-    final subtitle = Text(
-      sub,
-      style: TextStyle(fontFamily: 'Onest', fontWeight: FontWeight.w500, fontSize: (device.landscape ? 17 : 14.5) * unit, height: 1.35, color: const Color(0xFFC9CCD8)),
-    );
-    final stickers = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final s in slide.stickers)
-          Image.asset('assets/stickers/$s.webp', height: (device.landscape ? 170 : 110) * unit, fit: BoxFit.contain),
-      ],
-    );
-    final w = device.appWindow;
-    final frameW = device.landscape ? c.width * 0.6 : c.width * 0.84;
-    final scale = frameW / w.width;
-    final frame = Container(
-      width: frameW,
-      height: w.height * scale,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22 * unit),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 1.2 * unit),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 40 * unit, offset: Offset(0, 12 * unit))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(21 * unit),
-        child: FittedBox(
-          fit: BoxFit.fill,
-          child: SizedBox.fromSize(
-            size: w,
-            child: MediaQuery(data: MediaQueryData(size: w, devicePixelRatio: device.dpr), child: screen),
-          ),
-        ),
-      ),
-    );
-    final bg = BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [theme.background, Color.lerp(theme.background, Colors.white, 0.10)!],
-      ),
-    );
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Container(
-        width: c.width,
-        height: c.height,
-        decoration: bg,
-        child: device.landscape
-            ? Stack(
-                children: [
-                  Positioned(
-                    left: c.width * 0.045,
-                    top: c.height * 0.08,
-                    width: c.width * 0.3,
-                    bottom: c.height * 0.08,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        stickers,
-                        const Spacer(),
-                        title,
-                        SizedBox(height: 14 * unit),
-                        subtitle,
-                        SizedBox(height: 40 * unit),
-                      ],
-                    ),
-                  ),
-                  Positioned(right: c.width * 0.045, top: (c.height - w.height * scale) / 2, child: frame),
-                ],
-              )
-            : Stack(
-                children: [
-                  Positioned(
-                    left: 24 * unit,
-                    top: 44 * unit,
-                    right: 24 * unit,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [title, SizedBox(height: 12 * unit), subtitle],
-                          ),
-                        ),
-                        stickers,
-                      ],
-                    ),
-                  ),
-                  Positioned(left: (c.width - frameW) / 2, top: c.height * 0.36, child: frame),
-                ],
-              ),
-      ),
-    );
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 400));
+  if (route != null) {
+    unawaited(delegateOf(tester).push(route));
+    await settle();
+  }
+  if (after != null) await after();
+  // Списки (задачи и др.) грузятся из ассетов вне часов теста.
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await settle(2);
+    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
 }
 
-void appStoreSlides() {
-  final themes = loadThemes();
+Future<void> _precache(WidgetTester tester) async {
+  for (var i = 0; i < 2; i++) {
+    await tester.runAsync(() async {
+      for (final e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void appStoreSlides() => group('appstore', _appStoreSlides);
+
+void _appStoreSlides() {
+  setUpAll(() {
+    tipClock = () => DateTime(2026, 10, 4);
+    debugBoardClock = () => DateTime(2026, 10, 4);
+    debugDevToolsOverride = false;
+  });
+
+  // Подписи, цвета и геометрия — для render.mjs. Один источник: этот файл.
+  test('appstore manifest', () {
+    final themes = loadThemes();
+    final manifest = {
+      'devices': [
+        for (final d in kShotDevices)
+          {
+            'id': d.id,
+            'window': [d.window.width, d.window.height],
+            'dpr': d.dpr,
+            'landscape': d.landscape,
+            if (d.duo case final pose?)
+              'duo': {
+                'column': pose.system.verticalBar == ChromePlacement.left ? 'left' : 'right',
+                'status': [pose.system.statusArea!.left, pose.system.statusArea!.top, pose.system.statusArea!.right, pose.system.statusArea!.bottom],
+                'folded': d.id == 'duo-folded',
+              },
+          },
+      ],
+      'slides': [
+        for (final s in kShotSlides)
+          {
+            'n': s.n,
+            'background': _hex(themes[s.theme]!.background),
+            'stickers': [for (final id in s.stickers) 'assets/stickers/$id.webp'],
+            'ru': [s.ru.$1, s.ru.$2, s.ru.$3],
+            'en': [s.en.$1, s.en.$2, s.en.$3],
+          },
+      ],
+      'accent': '#F2B35B',
+    };
+    // Голден-пути — от файла теста, File — от папки приложения.
+    File('store/appstore/_frames/manifest.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(const JsonEncoder.withIndent('  ').convert(manifest));
+  }, tags: ['appstore']);
+
+  // Доска с фигурами для заголовка App Store, поиска и экрана запуска.
+  testWidgets('appstore art board', (tester) async {
+    tester.view.physicalSize = const Size(760, 1100) * 4;
+    tester.view.devicePixelRatio = 4;
+    addTearDown(tester.view.reset);
+    final c = MatchController.fromPosition(
+      fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 5 6',
+      level: BotLevel.amateur,
+      wait: (_) async {},
+    );
+    await tester.runAsync(c.start);
+    await tester.pumpWidget(app(GameScreen(start: const NewMatch(BotLevel.amateur), debugController: c)));
+    await tester.pump(const Duration(seconds: 1));
+    // Кадр целиком, доску из него вырезает render.mjs по этому прямоугольнику.
+    final r = tester.getRect(find.byType(BoardView).first);
+    File('store/appstore/_frames/art/board.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode({'dpr': 4, 'rect': [r.left, r.top, r.width, r.height]}));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('$_frames/art/board.png'));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  }, tags: ['appstore']);
+
   for (final device in kShotDevices) {
     for (final lang in ['ru', 'en']) {
       for (final slide in kShotSlides) {
         testWidgets('appstore $lang ${device.id} ${slide.n}', (tester) async {
           eventClock = () => DateTime(2026, 10, 4);
-          tester.view.physicalSize = device.canvas * device.dpr;
-          tester.view.devicePixelRatio = device.dpr;
-          addTearDown(tester.view.reset);
-          final (screen, after) = await _scene(tester, slide.n, lang);
-          await tester.pumpWidget(
-            _Slide(device: device, slide: slide, lang: lang, theme: themes[slide.theme]!, screen: screen),
-          );
-          await tester.pump();
-          if (after != null) await after(tester);
-          await tester.pump(const Duration(seconds: 1));
-          for (var i = 0; i < 2; i++) {
-            await tester.runAsync(() async {
-              for (final e in find.byType(Image).evaluate()) {
-                await precacheImage((e.widget as Image).image, e);
-              }
-              await Future<void>.delayed(const Duration(milliseconds: 200));
-            });
-            await tester.pump(const Duration(milliseconds: 300));
+          if (device.duo case final pose?) {
+            await _duoScene(tester, slide.n, lang, pose);
+          } else {
+            tester.view.physicalSize = device.window * device.dpr;
+            tester.view.devicePixelRatio = device.dpr;
+            addTearDown(tester.view.reset);
+            final (screen, after) = await _scene(tester, slide.n, lang);
+            await tester.pumpWidget(screen);
+            await tester.pump();
+            if (after != null) await after(tester);
           }
+          await tester.pump(const Duration(seconds: 1));
+          await _precache(tester);
           await expectLater(
-            find.byType(_Slide),
-            matchesGoldenFile('../../store/appstore/$lang/${device.id}/${slide.n}.png'),
+            find.byType(MaterialApp),
+            matchesGoldenFile('$_frames/$lang/${device.id}/${slide.n}.png'),
           );
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 10));
-        }, tags: ['appstore']);
+        }, tags: ['appstore'], variant: device.duo == null ? const DefaultTestVariant() : TargetPlatformVariant.only(TargetPlatform.iOS));
       }
     }
   }

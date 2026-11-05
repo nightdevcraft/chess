@@ -6,6 +6,7 @@ import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/app_shell.dart';
 import 'package:chess/app/nav/duo_frame.dart';
+import 'package:chess/app/nav/section_hub.dart';
 import 'package:chess/app/orientation_policy.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/core/config/app_config.dart';
@@ -94,10 +95,13 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     if (views.isNotEmpty) unawaited(orientationPolicy.updateFromView(views.first, system: system));
   }
 
+  /// Раздел поверх меню на iPhone и его перенос при смене раскладки.
+  final _hub = SectionHub();
+
   /// Один делегат на всю жизнь приложения: на нём держится состояние экранов
   /// при повороте планшета и изменении окна.
   late final AdaptiveRouterDelegate<AppRoute> _delegate = AdaptiveRouterDelegate<AppRoute>(
-    shellConfig: buildShellConfig(),
+    shellConfig: buildShellConfig(hub: _hub),
     initialState: buildInitialNavState(),
   );
 
@@ -199,7 +203,11 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
                   child: MediaQuery(
                     data: scaled,
                     // Тема доступна и в маршрутах, и в диалогах.
-                    child: BoardThemeScope(theme: theme, child: child!),
+                    child: SectionHubSync(
+                      nav: _delegate,
+                      hub: _hub,
+                      child: BoardThemeScope(theme: theme, child: child!),
+                    ),
                   ),
                 );
               },

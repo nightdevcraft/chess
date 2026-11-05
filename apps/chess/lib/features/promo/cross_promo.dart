@@ -1,8 +1,8 @@
 import 'package:chess/core/config/app_config.dart';
 
 /// Наши другие игры. Нарды на Android — в RuStore, в сборках Apple — по
-/// ссылке App Store (`kNardyAppStoreUrl` в `env.dart`); пока её нет, Нард
-/// там не видно (см. [Distribution.nardyUrl]).
+/// ссылке App Store (`kNardyAppStoreUrl` в `env.dart`), когда включён
+/// `kAppleCrossPromo`; до этого Нард там не видно (см. [Distribution.nardyUrl]).
 const String kNardyUrl = 'https://www.rustore.ru/catalog/app/ru.nightdevcraft.nardy';
 
 /// Где показывать Нарды: строка в настройках и карточка стикера «Мат!»

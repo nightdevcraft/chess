@@ -11,8 +11,10 @@
   SDK РСЯ, AppMetrica, KSCrash, Flutter, flutter_local_notifications,
   flutter_timezone и share_plus объявляют свои API сами.
 
-  Домены трекинга объявляет AppMetricaAdSupport
-  (tracking.appmetrica.yandex.net и резервный) — здесь не дублируем.
+  Домены трекинга — те же, что в манифесте AppMetricaAdSupport
+  (Pods/AppMetricaAdSupport/…/PrivacyInfo.xcprivacy). Их надо повторить и
+  здесь: с пустым списком при NSPrivacyTracking = true загрузку отклоняют
+  (ITMS-91064). При обновлении AppMetrica — сверить.
   Таблица по пакетам — в отчётах docs/apple/.
 -->
 <plist version="1.0">
@@ -20,7 +22,10 @@
 	<key>NSPrivacyTracking</key>
 	<true/>
 	<key>NSPrivacyTrackingDomains</key>
-	<array/>
+	<array>
+		<string>tracking.appmetrica.yandex.net</string>
+		<string>tracking.reserve.appmetrica.yandex.net</string>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>

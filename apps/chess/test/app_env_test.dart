@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:chess/app/env.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/features/progress/styles_catalog.dart' show kShumokUrl;
-import 'package:chess/features/promo/cross_promo.dart' show kNardyUrl;
+import 'package:chess/features/promo/cross_promo.dart' show NardyPromoPlace, kNardyUrl, nardyPromoAt;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,13 +96,34 @@ void main() {
       }
     });
 
-    test('Apple с appStoreId и ссылкой на Шумок', () {
+    test('Apple с appStoreId: «Оценить» и ссылка на страницу', () {
       for (final p in [ios, mac]) {
-        final d = dist('appstore', p, appStoreId: '123456', shumok: 'https://apps.apple.com/app/id42', nardy: 'https://apps.apple.com/app/id7');
+        final d = dist('appstore', p, appStoreId: '123456');
         expect(d.storePageUrl, 'https://apps.apple.com/app/id123456');
         expect(d.rateUrl, 'https://apps.apple.com/app/id123456?action=write-review');
-        expect(d.shumokUrl, 'https://apps.apple.com/app/id42');
-        expect(d.nardyUrl, 'https://apps.apple.com/app/id7');
+      }
+    });
+
+    test('кросс-промо: дистрибутив × платформа — в сборках Apple выключено константой, даже со ссылками', () {
+      expect(kAppleCrossPromo, isFalse, reason: 'первый выпуск в App Store — без ссылок на наши приложения');
+      for (final p in [android, ios, mac]) {
+        for (final f in flags) {
+          final d = dist(f, p, appStoreId: '123456', shumok: 'https://apps.apple.com/app/id42', nardy: 'https://apps.apple.com/app/id7');
+          final config = AppConfig(
+            appName: 'Шахматы',
+            packageName: 'ru.nightdevcraft.chess',
+            version: '1.0.0',
+            channelPrefix: 'chess',
+            privacyPolicyUrl: '',
+            distribution: d,
+          );
+          final onAndroid = p == android;
+          expect(d.nardyUrl, onAndroid ? kNardyUrl : isEmpty, reason: '$p × «$f»: Нарды');
+          expect(d.shumokUrl, onAndroid ? kShumokUrl : isEmpty, reason: '$p × «$f»: Шумок');
+          for (final place in NardyPromoPlace.values) {
+            expect(nardyPromoAt(config, place), onAndroid, reason: '$p × «$f»: Нарды, $place');
+          }
+        }
       }
     });
 
