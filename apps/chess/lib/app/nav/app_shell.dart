@@ -88,9 +88,15 @@ AdaptiveShellConfig<AppRoute> buildShellConfig() {
 /// безопасную зону сама.
 ///
 /// На iPhone Duo ещё два общих правила ([DuoPage]).
-Widget buildRoutePage(AppRoute route) => route is GameRoute
-    ? DuoPage(game: true, child: _page(route))
-    : DuoPage(child: SafeArea(top: false, bottom: false, child: _page(route)));
+///
+/// Главный экран, как и партия, без этой обёртки: у него фон набора
+/// ([Backdrop]) — он должен заходить под колонку, — а безопасную зону экран
+/// берёт сам, внутри фона.
+Widget buildRoutePage(AppRoute route) => switch (route) {
+      GameRoute() => DuoPage(game: true, child: _page(route)),
+      HomeRoute() => DuoPage(child: _page(route)),
+      _ => DuoPage(child: SafeArea(top: false, bottom: false, child: _page(route))),
+    };
 
 /// Общие правила страницы на iPhone Duo; на остальных устройствах ничего не
 /// меняет.

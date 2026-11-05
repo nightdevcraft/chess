@@ -26,6 +26,22 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+# Stockfish ищет свои функции через DynamicLibrary.process() (FFI). Статически
+# слинкованный под линковщик выкидывает: из приложения их никто не вызывает,
+# и движок падает с «symbol not found». Поэтому только этот под — динамический
+# фреймворк: он загружается целиком. Остальные поды — статические, как были.
+# Flutter — тоже «динамический», но только для проверки CocoaPods (динамический
+# под не может зависеть от статического): своих исходников у пода Flutter нет,
+# Flutter.xcframework и так динамический, сборка от этого не меняется.
+pre_install do |installer|
+  installer.pod_targets.each do |pod|
+    next unless %w[stockfish_chess_engine Flutter].include?(pod.name)
+    def pod.build_type
+      Pod::BuildType.dynamic_framework
+    end
+  end
+end
+
 target 'Runner' do
   use_frameworks! :linkage => :static
 
