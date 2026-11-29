@@ -35,19 +35,21 @@ void main() {
       bool check(PackOfferPolicy policy, {int games = 2, bool locked = true}) =>
           policy.shouldShow(completedGames: games, hasLockedPacks: locked);
 
-      expect(check(launch(), games: 1), isFalse);
-      expect(check(launch(), locked: false), isFalse);
+      final shown = launch();
+      expect(check(shown, games: 1), isFalse);
+      expect(check(shown, locked: false), isFalse);
+      expect(rolls, 0);
+      expect(check(shown), isTrue);
+      expect(check(shown), isFalse);
       final miss = launch(hit: false);
       expect(check(miss), isFalse);
       expect(check(miss), isFalse);
-      final shown = launch();
-      expect(check(shown), isTrue);
-      expect(check(shown), isFalse);
       await shown.recordShown();
       today = today.add(const Duration(days: 7, seconds: -1));
-      expect(check(launch()), isFalse);
+      final coolingDown = launch();
+      expect(check(coolingDown), isFalse);
       today = today.add(const Duration(seconds: 1));
-      expect(check(launch()), isTrue);
+      expect(check(coolingDown), isTrue);
       expect(rolls, 3);
     },
   );

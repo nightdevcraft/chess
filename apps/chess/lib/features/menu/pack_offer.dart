@@ -30,7 +30,6 @@ final class PackOfferPolicy {
 
   bool shouldShow({required int completedGames, required bool hasLockedPacks}) {
     if (_entered) return false;
-    _entered = true;
     if (completedGames < 2 || !hasLockedPacks) return false;
     final lastShown = _kv.get<int>(_lastShown);
     if (lastShown != null &&
@@ -38,6 +37,7 @@ final class PackOfferPolicy {
             const Duration(days: 7)) {
       return false;
     }
+    _entered = true;
     return _draw();
   }
 
