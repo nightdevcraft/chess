@@ -6,13 +6,13 @@
 
 ```sh
 sudo install -m 0755 seasonal_events.py /usr/local/sbin/chess-events
-sudo chess-events status
-sudo chess-events status --on 2026-12-20
-sudo chess-events window newyear 2026-12-20 2027-01-10
-sudo chess-events select newyear
-sudo chess-events select halloween
-sudo chess-events select newyear
-sudo chess-events off
+sudo /usr/local/sbin/chess-events status
+sudo /usr/local/sbin/chess-events window newyear 2026-12-01 2027-01-10
+sudo /usr/local/sbin/chess-events select newyear
+sudo /usr/local/sbin/chess-events status --on 2026-12-01
+sudo /usr/local/sbin/chess-events select halloween
+sudo /usr/local/sbin/chess-events select newyear
+sudo /usr/local/sbin/chess-events off
 ```
 
 Файл по умолчанию — `/var/www/nightdevcraft/chess/config.json`. Клиенты читают
