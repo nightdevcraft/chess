@@ -113,7 +113,14 @@ final class Tournament {
 /// Задания идущего ивента: счётчики партий этого сезона и выполненное.
 /// Новый сезон (другой [key]) начинается с нуля.
 final class SeasonProgress {
-  const SeasonProgress({required this.key, this.games = 0, this.wins = 0, this.mateWins = 0, this.done = const {}});
+  const SeasonProgress({
+    required this.key,
+    this.games = 0,
+    this.wins = 0,
+    this.mateWins = 0,
+    this.done = const {},
+    this.hintRewards = const {},
+  });
 
   /// `halloween-2026`.
   final String key;
@@ -125,6 +132,9 @@ final class SeasonProgress {
 
   /// Id выполненных заданий.
   final Set<String> done;
+
+  /// Выполненные задания, за которые выданы подсказки вместо предмета.
+  final Set<String> hintRewards;
 
   int count(QuestKind k) => switch (k) {
     QuestKind.games => games,
@@ -142,23 +152,38 @@ final class SeasonProgress {
       wins: wins + (won ? 1 : 0),
       mateWins: mateWins + (won && s.checkmate ? 1 : 0),
       done: done,
+      hintRewards: hintRewards,
     );
   }
 
-  SeasonProgress withDone(String questId) =>
-      SeasonProgress(key: key, games: games, wins: wins, mateWins: mateWins, done: {...done, questId});
+  SeasonProgress withDone(String questId, {required bool earnedHints}) => SeasonProgress(
+    key: key,
+    games: games,
+    wins: wins,
+    mateWins: mateWins,
+    done: {...done, questId},
+    hintRewards: earnedHints ? {...hintRewards, questId} : hintRewards,
+  );
 
-  Map<String, Object> toJson() => {'key': key, 'g': games, 'w': wins, 'm': mateWins, 'done': done.toList()};
+  Map<String, Object> toJson() => {
+    'key': key,
+    'g': games,
+    'w': wins,
+    'm': mateWins,
+    'done': done.toList(),
+    if (hintRewards.isNotEmpty) 'hintRewards': hintRewards.toList(),
+  };
 
   static SeasonProgress? fromJson(Object? j) {
     if (j is! Map || j['key'] is! String) return null;
-    final done = j['done'];
+    Set<String> questIds(Object? value) => value is List ? value.whereType<String>().toSet() : const <String>{};
     return SeasonProgress(
       key: j['key'] as String,
       games: _int(j['g']) ?? 0,
       wins: _int(j['w']) ?? 0,
       mateWins: _int(j['m']) ?? 0,
-      done: done is List ? done.whereType<String>().toSet() : const <String>{},
+      done: questIds(j['done']),
+      hintRewards: questIds(j['hintRewards']),
     );
   }
 }
@@ -194,7 +219,7 @@ final class Progress {
     this.puzzlesSolved = const {},
     this.tutorialDone = false,
     this.events = const {},
-    this.seasonProgress,
+    this.seasons = const {},
     this.packAds = const {},
   });
 
@@ -224,11 +249,11 @@ final class Progress {
   /// достижений: первая подсказка, партия вдвоём, первое поражение…
   final Set<String> events;
 
-  /// Задания последнего ивента, в котором игрок играл.
-  final SeasonProgress? seasonProgress;
+  /// Прогресс каждого сезона, в котором игрок играл.
+  final Map<String, SeasonProgress> seasons;
 
   /// Счётчики и выполненные задания сезона [s]; другой сезон — с нуля.
-  SeasonProgress seasonFor(Season s) => seasonProgress?.key == s.key ? seasonProgress! : SeasonProgress(key: s.key);
+  SeasonProgress seasonFor(Season s) => seasons[s.key] ?? SeasonProgress(key: s.key);
 
   static const Map<BotLevel, double> levelRating = {
     BotLevel.novice: 800,
@@ -272,7 +297,7 @@ final class Progress {
     Set<String>? puzzlesSolved,
     bool? tutorialDone,
     Set<String>? events,
-    SeasonProgress? seasonProgress,
+    Map<String, SeasonProgress>? seasons,
     Map<String, int>? packAds,
   }) => Progress(
     byLevel: byLevel ?? this.byLevel,
@@ -288,7 +313,7 @@ final class Progress {
     puzzlesSolved: puzzlesSolved ?? this.puzzlesSolved,
     tutorialDone: tutorialDone ?? this.tutorialDone,
     events: events ?? this.events,
-    seasonProgress: seasonProgress ?? this.seasonProgress,
+    seasons: seasons ?? this.seasons,
     packAds: packAds ?? this.packAds,
   );
 
@@ -373,17 +398,18 @@ final class Progress {
             ? season.event.quests.every((x) => x.kind == QuestKind.all || sp.done.contains(x.id))
             : sp.count(q.kind) >= q.count;
         if (sp.done.contains(q.id) || !ok) continue;
-        sp = sp.withDone(q.id);
-        quests.add(q.id);
         // Предмет уже есть (прошлый сезон, ролик) — подсказки вместо него.
-        if (next.owns(q.reward) || seasonStyles.contains(q.reward)) {
+        final earnedHints = next.owns(q.reward) || seasonStyles.contains(q.reward);
+        sp = sp.withDone(q.id, earnedHints: earnedHints);
+        quests.add(q.id);
+        if (earnedHints) {
           seasonHints += kQuestRepeatHints;
         } else {
           seasonStyles.add(q.reward);
         }
       }
       next = next.copyWith(
-        seasonProgress: sp,
+        seasons: {...next.seasons, sp.key: sp},
         styles: {...next.styles, ...seasonStyles},
         hints: next.hints + seasonHints,
       );
@@ -603,7 +629,7 @@ final class Progress {
     'puzzles': puzzlesSolved.toList(),
     'tutorial': tutorialDone,
     'events': events.toList(),
-    if (seasonProgress != null) 'season': seasonProgress!.toJson(),
+    if (seasons.isNotEmpty) 'seasons': seasons.values.map((s) => s.toJson()).toList(),
     if (packAds.isNotEmpty) 'packAds': packAds,
   };
 
@@ -617,6 +643,16 @@ final class Progress {
     }
     Set<String> set(String k) => (j[k] is List) ? (j[k]! as List).whereType<String>().toSet() : <String>{};
     final styles = set('styles')..add('night');
+    final legacy = SeasonProgress.fromJson(j['season']);
+    final seasons = <String, SeasonProgress>{};
+    if (legacy != null) seasons[legacy.key] = legacy;
+    final savedSeasons = j['seasons'];
+    if (savedSeasons is List) {
+      for (final entry in savedSeasons) {
+        final season = SeasonProgress.fromJson(entry);
+        if (season != null) seasons[season.key] = season;
+      }
+    }
     return Progress(
       byLevel: by,
       streak: _int(j['streak']) ?? 0,
@@ -631,7 +667,7 @@ final class Progress {
       puzzlesSolved: set('puzzles'),
       tutorialDone: _bool(j['tutorial']) ?? false,
       events: set('events'),
-      seasonProgress: SeasonProgress.fromJson(j['season']),
+      seasons: seasons,
       packAds: {
         if (j['packAds'] is Map)
           for (final e in (j['packAds']! as Map).entries)

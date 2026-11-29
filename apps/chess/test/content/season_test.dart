@@ -29,7 +29,10 @@ MatchSummary game(DateTime at, {bool won = true, bool mate = false}) {
 (Progress, List<ProgressDelta>) play(Progress p, int n, DateTime at, {bool won = true, bool mate = false}) {
   final deltas = <ProgressDelta>[];
   for (var i = 0; i < n; i++) {
-    final (next, d) = p.applyMatch(game(at, won: won, mate: mate), season: activeSeason(at));
+    final (next, d) = p.applyMatch(
+      game(at, won: won, mate: mate),
+      season: activeSeason(at),
+    );
     p = next;
     deltas.add(d);
   }
@@ -37,6 +40,13 @@ MatchSummary game(DateTime at, {bool won = true, bool mate = false}) {
 }
 
 void main() {
+  late Set<String> originalSkippedSeasons;
+  setUp(() {
+    originalSkippedSeasons = skippedSeasons;
+    skippedSeasons = {};
+  });
+  tearDown(() => skippedSeasons = originalSkippedSeasons);
+
   group('окна ивентов', () {
     test('Хэллоуин: с 24 октября по 9 ноября включительно', () {
       expect(activeSeason(DateTime(2026, 10, 23, 23, 59)), isNull);
@@ -47,8 +57,6 @@ void main() {
     });
 
     test('пропущенный сезон не идёт, следующий год — идёт', () {
-      final saved = skippedSeasons;
-      addTearDown(() => skippedSeasons = saved);
       skippedSeasons = {'halloween-2026'};
       expect(activeSeason(DateTime(2026, 10, 30)), isNull);
       expect(activeSeason(DateTime(2027, 10, 30))?.key, 'halloween-2027');
@@ -121,7 +129,7 @@ void main() {
       (p, d) = play(p, 1, inHalloween);
       expect(d.last.styles, containsAll(['halloween', 'sticker.22_pumpkin_mate']));
       expect(d.last.quests, ['h.wins', 'h.all']);
-      expect(p.seasonProgress!.done, {'h.first', 'h.mate', 'h.wins', 'h.all'});
+      expect(p.seasonFor(activeSeason(inHalloween)!).done, {'h.first', 'h.mate', 'h.wins', 'h.all'});
       // Всё выполнено — дальше ничего не выдаётся.
       (p, d) = play(p, 1, inHalloween, mate: true);
       expect(d.last.quests, isEmpty);
@@ -130,7 +138,7 @@ void main() {
 
     test('вне ивента партии в задания не идут', () {
       final (p, d) = play(const Progress(), 5, DateTime(2026, 11, 20));
-      expect(p.seasonProgress, isNull);
+      expect(p.seasons, isEmpty);
       expect(d.every((x) => x.quests.isEmpty), isTrue);
       expect(p.owns('sticker.21_boo'), isFalse);
     });
@@ -152,7 +160,7 @@ void main() {
       final next = DateTime(2027, 10, 26, 12);
       List<ProgressDelta> d;
       (p, d) = play(p, 1, next, mate: true);
-      expect(p.seasonProgress!.key, 'halloween-2027');
+      expect(p.seasons.keys, containsAll(['halloween-2026', 'halloween-2027']));
       expect(d.last.quests, ['h.first', 'h.mate']);
       expect(d.last.styles, isEmpty);
       // Стикер первой партии и след уже есть — оба задания дали подсказки.
@@ -181,7 +189,49 @@ void main() {
       expect(p.owns('win.snowfall'), isTrue);
       (p, d) = play(p, 8, at);
       expect(d.last.styles, containsAll(['winter', 'sticker.24_gift_queen']));
-      expect(p.seasonProgress!.key, 'newyear-2026');
+      expect(p.seasons.keys, ['newyear-2026']);
+    });
+
+    test('миграция и смена A → B → A сохраняют счётчики и не повторяют награды', () {
+      final at = DateTime(2026, 12, 28, 12);
+      final winter = activeSeason(at)!;
+      final halloween = activeSeason(at, {
+        'events': {
+          'halloween': {'from': '2026-12-27', 'to': '2026-12-28'},
+        },
+      })!;
+      final previous = Progress.fromJson({
+        'hints': 8,
+        'styles': ['night', 'sticker.23_new_move', 'trail.snow'],
+        'season': {
+          'key': winter.key,
+          'g': 4,
+          'w': 2,
+          'm': 1,
+          'done': ['ny.first'],
+        },
+      });
+
+      final (switched, halloweenDelta) = previous.applyMatch(game(at, mate: true), season: halloween);
+      expect(halloweenDelta.quests, ['h.first', 'h.mate']);
+      final restarted = Progress.fromJson((jsonDecode(jsonEncode(switched.toJson())) as Map).cast<String, Object?>());
+      expect(restarted.seasonFor(winter).games, 4);
+      expect(restarted.seasonFor(winter).wins, 2);
+      expect(restarted.seasonFor(winter).mateWins, 1);
+      expect(restarted.seasonFor(winter).done, {'ny.first'});
+      expect(restarted.seasonFor(halloween).done, {'h.first', 'h.mate'});
+
+      final (resumed, winterDelta) = restarted.applyMatch(game(at, mate: true), season: winter);
+      expect(winterDelta.quests, ['ny.games', 'ny.mate']);
+      expect(winterDelta.hints, kQuestRepeatHints);
+      expect(winterDelta.styles, contains('win.snowfall'));
+      expect(resumed.hints, 8 + kQuestRepeatHints);
+      final roundTrip = Progress.fromJson((jsonDecode(jsonEncode(resumed.toJson())) as Map).cast<String, Object?>());
+      expect(roundTrip.seasonFor(winter).hintRewards, {'ny.games'});
+      expect(roundTrip.seasonFor(halloween).games, 1);
+      final (_, laterDelta) = roundTrip.applyMatch(game(at), season: winter);
+      expect(laterDelta.quests, isEmpty);
+      expect(laterDelta.hints, 0);
     });
 
     test('«Все стили» не требуют сезонных досок', () {
@@ -195,14 +245,12 @@ void main() {
     test('сохранение: сезон переживает перезапуск, битое поле не роняет', () {
       var p = const Progress();
       (p, _) = play(p, 2, inHalloween);
-      final restored = Progress.fromJson(
-        (jsonDecode(jsonEncode(p.toJson())) as Map).cast<String, Object?>(),
-      );
-      expect(restored.seasonProgress!.key, 'halloween-2026');
-      expect(restored.seasonProgress!.games, 2);
-      expect(restored.seasonProgress!.wins, 2);
+      final restored = Progress.fromJson((jsonDecode(jsonEncode(p.toJson())) as Map).cast<String, Object?>());
+      expect(restored.seasonFor(activeSeason(inHalloween)!).key, 'halloween-2026');
+      expect(restored.seasonFor(activeSeason(inHalloween)!).games, 2);
+      expect(restored.seasonFor(activeSeason(inHalloween)!).wins, 2);
       final broken = Progress.fromJson({'season': 'мусор'});
-      expect(broken.seasonProgress, isNull);
+      expect(broken.seasons, isEmpty);
     });
   });
 

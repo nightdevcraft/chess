@@ -243,7 +243,9 @@ String seasonUnlockText(String itemId, String eventId, bool active, String lang)
 abstract final class EventTexts {
   static const Tr quests = Tr('Задания', 'Quests');
   static const Tr reward = Tr('Награда', 'Reward');
+  static const Tr board = Tr('Доска', 'Board');
   static const Tr gotIt = Tr('Понятно', 'Got it');
+  static const Tr unavailable = Tr('Событие сейчас недоступно.', 'This event is currently unavailable.');
   static const Tr allDone = Tr('Все задания выполнены!', 'All quests complete!');
   static const Tr note = Tr(
     'Считаются партии против компьютера. Не успели — предмет вернётся в следующем сезоне.',
