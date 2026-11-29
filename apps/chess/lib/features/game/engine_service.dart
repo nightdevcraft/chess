@@ -13,43 +13,108 @@ final class PluginChannel implements UciChannel {
     _sf.state.addListener(_stateChanged);
     // Плагин закрывает stdout при получении результата stockfish_main.
     // StockfishState.error сам по себе может означать сбой запуска изолята.
-    _sf.stdout.listen(null, onDone: _outputClosed);
+    _sf.stdout.listen(null, onError: (Object _) {}, onDone: _outputClosed);
     _stateChanged();
   }
 
   static PluginChannel? _active;
+  static const _probeInterval = Duration(milliseconds: 50);
+  static const _lateStartLimit = Duration(seconds: 10);
 
   /// Запустить единственный нативный экземпляр и дождаться готовности.
   static Future<PluginChannel> start({
     Duration timeout = const Duration(seconds: 10),
+    Future<void>? cancelled,
     @visibleForTesting Stockfish Function() create = Stockfish.new,
   }) async {
     final stopwatch = Stopwatch()..start();
     var previous = _active;
     while (previous != null) {
-      await previous._exited.future.timeout(timeout - stopwatch.elapsed);
+      await _untilCancelled(previous._exited.future, cancelled).timeout(timeout - stopwatch.elapsed);
       previous = _active;
     }
+    if (stopwatch.elapsed >= timeout) throw TimeoutException('Stockfish не запустился', timeout);
     final channel = _active = PluginChannel._(create());
     try {
-      await channel._startup.future.timeout(timeout - stopwatch.elapsed);
-      if (channel._exited.isCompleted || channel._sf.state.value != StockfishState.ready) {
-        throw StateError('Stockfish не запустился');
-      }
+      await _untilCancelled(channel._startup.future, cancelled).timeout(timeout - stopwatch.elapsed);
+      await channel._waitForInput(timeout - stopwatch.elapsed, cancelled: cancelled);
       return channel;
-    } on TimeoutException {
-      // Изоляты могут запуститься после тайм-аута. Закрываем движок,
-      // когда он будет готов принять quit, и сохраняем блокировку запуска.
+    } catch (_) {
       unawaited(channel.close());
       rethrow;
     }
+  }
+
+  static Future<void> _untilCancelled(Future<void> operation, Future<void>? cancelled) {
+    if (cancelled == null) return operation;
+    return Future.any([operation, cancelled.then<void>((_) => throw StateError('Запуск Stockfish отменён'))]);
   }
 
   final Stockfish _sf;
   final _startup = Completer<void>();
   final _exited = Completer<void>();
   Future<void>? _closing;
+  bool _inputConfirmed = false;
   bool _quitSent = false;
+
+  Future<void> _waitForInput(
+    Duration timeout, {
+    String command = 'uci',
+    String acknowledgment = 'uciok',
+    Future<void>? cancelled,
+  }) async {
+    if (_exited.isCompleted || _sf.state.value != StockfishState.ready) {
+      throw StateError('Stockfish не запустился');
+    }
+    if (timeout <= Duration.zero) throw TimeoutException('Stockfish не ответил на $command', timeout);
+
+    // ready относится к изолятам. После предыдущего выхода нативный
+    // fakein ещё может быть закрыт и молча пропустить запись.
+    final response = Completer<void>();
+    final subscription = output.listen(
+      (chunk) {
+        if (chunk.split('\n').any((line) => line.trim() == acknowledgment) && !response.isCompleted) {
+          _inputConfirmed = true;
+          response.complete();
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        if (!response.isCompleted) response.completeError(error, stack);
+      },
+      onDone: () {
+        if (!response.isCompleted) response.completeError(StateError('Stockfish завершился'));
+      },
+    );
+    void stateChanged() {
+      if (_sf.state.value != StockfishState.ready && !response.isCompleted) {
+        response.completeError(StateError('Stockfish завершился'));
+      }
+    }
+
+    void probe() {
+      if (response.isCompleted) return;
+      try {
+        send(command);
+      } catch (error, stack) {
+        if (!response.isCompleted) response.completeError(error, stack);
+      }
+    }
+
+    _sf.state.addListener(stateChanged);
+    final retries = Timer.periodic(_probeInterval, (_) => probe());
+    final deadline = Timer(timeout, () {
+      if (!response.isCompleted) response.completeError(TimeoutException('Stockfish не ответил на $command', timeout));
+    });
+    try {
+      probe();
+      await _untilCancelled(response.future, cancelled);
+    } finally {
+      retries.cancel();
+      deadline.cancel();
+      _sf.state.removeListener(stateChanged);
+      await subscription.cancel();
+    }
+  }
 
   void _stateChanged() {
     if (!_startup.isCompleted && _sf.state.value != StockfishState.starting) {
@@ -82,7 +147,13 @@ final class PluginChannel implements UciChannel {
   Future<void> _close() async {
     await _startup.future;
     try {
+      // При позднем запуске сначала проверяем, что quit попадёт в fakein.
+      if (!_inputConfirmed && !_exited.isCompleted && _sf.state.value == StockfishState.ready) {
+        await _waitForInput(_lateStartLimit, command: 'isready', acknowledgment: 'readyok');
+      }
       send('quit');
+    } on TimeoutException {
+      // Без ответа UCI нельзя подтвердить, что движок принял бы quit.
     } catch (error, stack) {
       FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'chess/engine'));
     }
@@ -101,15 +172,15 @@ class EngineService {
     Future<UciChannel> Function()? channel,
     this.searchLimit = const Duration(seconds: 6),
     this.handshakeLimit = const Duration(seconds: 10),
-  }) : _open = channel ?? PluginChannel.start;
+  }) : _open = channel;
 
-  final Future<UciChannel> Function() _open;
+  final Future<UciChannel> Function()? _open;
 
   /// Сколько ждём ответа на поиск, прежде чем считать движок зависшим. Меньше
   /// тайм-аута контроллера: тот получает запасной ход отсюда, а не по своему.
   final Duration searchLimit;
 
-  /// Время ожидания UCI-рукопожатия после запуска нативного канала.
+  /// Время ожидания запуска и UCI-рукопожатия.
   final Duration handshakeLimit;
 
   _EngineAttempt? _attempt;
@@ -133,6 +204,7 @@ class EngineService {
   }
 
   Future<ChessBot?> _start(_EngineAttempt attempt, Future<void> closing) async {
+    final stopwatch = Stopwatch()..start();
     try {
       await closing.timeout(handshakeLimit);
     } on TimeoutException {
@@ -144,20 +216,23 @@ class EngineService {
     UciChannel? channel;
     UciEngine? engine;
     try {
-      channel = await _open();
+      channel =
+          await (_open?.call() ??
+              PluginChannel.start(timeout: handshakeLimit - stopwatch.elapsed, cancelled: attempt.retired.future));
       if (!identical(_attempt, attempt)) {
         attempt.cleanup = channel.close().catchError((Object _) {});
         return null;
       }
       engine = UciEngine(channel);
-      await engine.start().timeout(handshakeLimit);
+      await engine.start().timeout(handshakeLimit - stopwatch.elapsed);
       if (identical(_attempt, attempt)) failed = false;
       return ChessBot(engine);
     } catch (error, stack) {
       final cleanup = engine != null ? engine.dispose() : channel?.close();
       if (cleanup != null) attempt.cleanup = cleanup.catchError((Object _) {});
+      if (!identical(_attempt, attempt)) return null;
       attempt.failed = true;
-      if (identical(_attempt, attempt)) failed = true;
+      failed = true;
       FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'chess/engine'));
       return null;
     }
@@ -165,6 +240,7 @@ class EngineService {
 
   void _retire(_EngineAttempt attempt) {
     _attempt = null;
+    attempt.retired.complete();
     _closing = Future.wait([_closing, attempt.close()]);
   }
 
@@ -227,6 +303,7 @@ class EngineService {
 }
 
 final class _EngineAttempt {
+  final retired = Completer<void>();
   late final Future<ChessBot?> bot;
   Future<void>? cleanup;
   bool failed = false;

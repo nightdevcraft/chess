@@ -123,9 +123,9 @@ final class UciEngine {
 
   /// Рукопожатие: `uci` → `uciok`, `isready` → `readyok`.
   Future<void> start() => _serial(() async {
-        _uciOk = Completer<void>();
+        final response = _uciOk = Completer<void>();
         _send('uci');
-        await _uciOk!.future;
+        await response.future;
         await _isReady();
       });
 

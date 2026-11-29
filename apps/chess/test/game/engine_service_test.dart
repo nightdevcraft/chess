@@ -46,8 +46,15 @@ final class _Stockfish implements Stockfish {
 
   @override
   final ValueNotifier<StockfishState> state;
-  final _output = StreamController<String>.broadcast();
+  final _output = StreamController<String>.broadcast(sync: true);
   final commands = <String>[];
+  final probed = Completer<void>();
+  final quitting = Completer<void>();
+  int drops = 0;
+  bool answerUci = true;
+  bool answerReady = true;
+
+  void emit(String line) => _output.add(line);
 
   @override
   Completer<Stockfish>? get completer => null;
@@ -59,7 +66,22 @@ final class _Stockfish implements Stockfish {
   Stream<String> get stderr => const Stream.empty();
 
   @override
-  set stdin(String command) => commands.add(command);
+  set stdin(String command) {
+    commands.add(command);
+    if (command == 'uci' && !probed.isCompleted) probed.complete();
+    if (drops > 0) {
+      drops--;
+      return;
+    }
+    switch (command) {
+      case 'uci' when answerUci:
+        _output.add('id name Test Stockfish\nuciok');
+      case 'isready' when answerReady:
+        _output.add('readyok');
+      case 'quit':
+        quitting.complete();
+    }
+  }
 
   @override
   void dispose() => fail('early dispose releases the plugin singleton');
@@ -89,7 +111,7 @@ void main() {
       PluginChannel.start(create: create, timeout: const Duration(milliseconds: 15)),
       throwsA(isA<TimeoutException>()),
     );
-    expect(first.commands, ['quit']);
+    expect(first.commands, ['uci', 'quit']);
     expect(started, 0);
 
     // Само изменение состояния без закрытия вывода не подтверждает выход.
@@ -104,7 +126,7 @@ void main() {
     expect(started, 1);
     await second.exit();
     await replacement.close();
-    expect(second.commands, isEmpty);
+    expect(second.commands, ['uci']);
   });
 
   test('запоздалый запуск ждёт ready, отправляет quit и сохраняет блокировку до выхода', () async {
@@ -122,9 +144,10 @@ void main() {
       },
     );
     expect(first.commands, isEmpty);
+    first.drops = 1;
     first.state.value = StockfishState.ready;
-    await Future<void>.delayed(Duration.zero);
-    expect(first.commands, ['quit']);
+    await first.quitting.future;
+    expect(first.commands, ['isready', 'isready', 'quit']);
     expect(started, isFalse);
 
     await first.exit();
@@ -132,6 +155,84 @@ void main() {
     expect(started, isTrue);
     await second.exit();
     await replacement.close();
+  });
+
+  test('канал повторяет uci при потере первой команды без баннера', () async {
+    final stockfish = _Stockfish()..drops = 1;
+    final channel = await PluginChannel.start(create: () => stockfish);
+    expect(stockfish.commands, ['uci', 'uci']);
+
+    stockfish.answerReady = false;
+    final engine = UciEngine(channel);
+    var started = false;
+    final starting = engine.start().then((_) => started = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(stockfish.commands, ['uci', 'uci', 'uci', 'isready']);
+    stockfish.emit('uciok');
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(started, isFalse);
+    expect(stockfish.commands, ['uci', 'uci', 'uci', 'isready']);
+    stockfish.emit('readyok');
+    await starting;
+    expect(engine.name, 'Test Stockfish');
+
+    final searching = engine.go(fen: ChessGame.initial().fen, depth: 1);
+    await Future<void>.delayed(Duration.zero);
+    stockfish.emit('uciok');
+    await Future<void>.delayed(Duration.zero);
+    expect(stockfish.commands.last, 'isready');
+    stockfish.emit('readyok');
+    await Future<void>.delayed(Duration.zero);
+    expect(stockfish.commands.last, 'go depth 1');
+    stockfish.emit('bestmove e2e4');
+    expect((await searching).bestMove, 'e2e4');
+
+    final shutdown = engine.dispose();
+    await stockfish.exit();
+    await shutdown;
+    expect(stockfish.commands.last, 'quit');
+  });
+
+  test('немедленный uciok останавливает повторы и допускает штатный quit', () async {
+    final stockfish = _Stockfish();
+    final channel = await PluginChannel.start(create: () => stockfish);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(stockfish.commands, ['uci']);
+
+    final shutdown = channel.close();
+    await stockfish.quitting.future;
+    await stockfish.exit();
+    await shutdown;
+    expect(stockfish.commands, ['uci', 'quit']);
+  });
+
+  test('таймаут прекращает повторы uci и проверяет ввод перед quit', () async {
+    final stockfish = _Stockfish()..answerUci = false;
+    await expectLater(
+      PluginChannel.start(create: () => stockfish, timeout: const Duration(milliseconds: 125)),
+      throwsA(isA<TimeoutException>()),
+    );
+    await stockfish.quitting.future;
+    expect(stockfish.commands.where((command) => command == 'uci').length, greaterThan(1));
+    final commands = List.of(stockfish.commands);
+    expect(commands.skip(commands.length - 2), ['isready', 'quit']);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(stockfish.commands, commands);
+    await stockfish.exit();
+  });
+
+  test('отмена запуска прекращает uci и закрывает запущенный движок', () async {
+    final stockfish = _Stockfish()..answerUci = false;
+    final cancelled = Completer<void>();
+    final starting = PluginChannel.start(create: () => stockfish, cancelled: cancelled.future);
+    final rejected = expectLater(starting, throwsStateError);
+    await stockfish.probed.future;
+    cancelled.complete();
+    await rejected;
+    await stockfish.quitting.future;
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(stockfish.commands, ['uci', 'isready', 'quit']);
+    await stockfish.exit();
   });
 
   test('две ошибки старого движка дают один перезапуск, закрытие ограничено по времени', () async {
