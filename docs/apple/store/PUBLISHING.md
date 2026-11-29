@@ -45,8 +45,9 @@
    - `CHESS_METRICA_KEY` — ключ приложения AppMetrica **для iOS** (отдельный от Android);
    - `CHESS_REMOTE_CONFIG_URL` — `https://nightdevcraft.ru/chess/config.json`
      (может быть пуст — тогда тот же боевой адрес, `kRemoteConfigUrl` в
-     `env.dart`; источник — `docs/config/config.json`, раздел `update` — плашка
-     обновления, `latest_build` поднимать после модерации).
+     `env.dart`). Приложение читает конфиг с сервера; `docs/config/config.json` —
+     локальная копия вне Git. Плашка обновления использует раздел `update`.
+     Поднимайте `latest_build` после модерации.
    - `CHESS_AD_APP_OPEN` и `CHESS_APPSTORE_ID` больше не читаются — можно удалить.
 2. `apps/chess/lib/app/env.dart`:
    - `kAppStoreId` — Apple ID приложения из Connect (App Information → Apple ID,
@@ -117,11 +118,11 @@
 **Каждая загрузка в Connect — новый номер сборки, версия может остаться.**
 После любой правки (в том числе манифеста приватности после отказа при
 загрузке) — снова `+N` больше прежнего.
-В `apps/chess/pubspec.yaml`: `version: 1.0.0+1` → `1.0.0+2` → … Connect
-не примет второй раз тот же номер. Если номер `+1` уже ушёл в RuStore — для
-Apple можно начать с него же (магазины независимы). Версия (`1.0.0`) меняется только для нового
-выпуска; тогда же — `kAppVersion` в `env.dart` (тест сверяет только версию,
-номер сборки — нет). Номер можно задать и флагом: `--build-number`.
+В `apps/chess/pubspec.yaml` обновите `version:`. Для этого выпуска она меняется
+с `1.0.0+1` на `1.0.1+2`. Connect не примет второй раз тот же номер. Магазины
+независимы, поэтому одну пару версии и номера можно использовать в обоих.
+Синхронно обновите `kAppVersion` и `kAppBuild` в `apps/chess/lib/app/env.dart`.
+Обе части сверяет `test/app_env_test.dart`.
 
 ### Скриптами (рекомендуется)
 

@@ -96,12 +96,12 @@ String? releaseConfigProblem(AppConfig c, {required TargetPlatform platform}) {
 String releaseProblemTitle(TargetPlatform platform) => 'Сборка собрана без ключей ${_storeName(platform)}.';
 
 /// Версия приложения и номер сборки; держать в согласии с `version:` в
-/// `pubspec.yaml` (`1.0.0+1`). Сверяет `test/app_env_test.dart`.
-const String kAppVersion = '1.0.0';
-const int kAppBuild = 1;
+/// `pubspec.yaml`. Обе части сверяет `test/app_env_test.dart`.
+const String kAppVersion = '1.0.1';
+const int kAppBuild = 2;
 
-/// Боевой удалённый конфиг (`docs/config/config.json` в репозитории). Им же
-/// пользуется сборка без `--dart-define` или с пустым адресом.
+/// Адрес боевого удалённого конфига. Используется, когда в сборке адрес
+/// не задан через `--dart-define` или оставлен пустым.
 const String kRemoteConfigUrl = 'https://nightdevcraft.ru/chess/config.json';
 
 /// Адрес удалённого конфига: из `CHESS_REMOTE_CONFIG_URL`, пусто —
