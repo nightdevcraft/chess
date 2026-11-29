@@ -15,6 +15,7 @@ import 'package:chess/core/platform/app_menu.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:chess/features/board/board_theme.dart';
+import 'package:chess/features/events/seasonal_events.dart';
 import 'package:chess/features/progress/achievements.dart';
 import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/sticker_image.dart';
@@ -42,6 +43,7 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _menu.listen(onSettings: () => _delegate.goBranch(AppBranch.settings));
+    _scheduleSeasonMidnight();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _resetSecret(ref.read(remoteConfigProvider).app);
     });
@@ -61,8 +63,25 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       unawaited(ref.read(remindersProvider)());
     }
-    // Вернулись — день мог смениться: ивент начался или закончился.
-    if (state == AppLifecycleState.resumed) ref.invalidate(activeSeasonProvider);
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(activeSeasonProvider);
+      _scheduleSeasonMidnight();
+      unawaited(ref.read(remoteConfigProvider.notifier).refresh());
+    } else {
+      _seasonMidnight?.cancel();
+    }
+  }
+
+  Timer? _seasonMidnight;
+
+  void _scheduleSeasonMidnight() {
+    _seasonMidnight?.cancel();
+    final now = eventClock();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    _seasonMidnight = Timer(midnight.difference(now), () {
+      ref.invalidate(activeSeasonProvider);
+      _scheduleSeasonMidnight();
+    });
   }
 
   /// Сложили, раскрыли, повернули — новый экран: возможно, ориентацию надо
@@ -112,6 +131,7 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     _menu.dispose();
     _metricsSettle?.cancel();
+    _seasonMidnight?.cancel();
     _delegate.dispose();
     super.dispose();
   }
