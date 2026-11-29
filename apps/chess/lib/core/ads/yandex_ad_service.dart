@@ -11,6 +11,7 @@ import 'package:yandex_mobileads/mobile_ads.dart';
 final class YandexAdService implements AdService {
   YandexAdService({
     required this.units,
+    this.ready,
     this.rewardedOnly = false,
     this.telemetry = ignoreAdTelemetry,
   });
@@ -19,6 +20,7 @@ final class YandexAdService implements AdService {
   /// (дев-сборки).
   final bool rewardedOnly;
 
+  final Future<void>? ready;
   final AdUnits units;
   final AdTelemetry telemetry;
 
@@ -39,12 +41,16 @@ final class YandexAdService implements AdService {
 
   /// Все форматы ждут один запуск SDK. Локальный таймаут оставляет SDK
   /// возможность завершить инициализацию к следующему запросу.
-  Future<void> ensureInitialized() => _init ??= YandexAds.initialize()
-      .timeout(_loadTimeout)
-      .catchError((Object e) {
-        _init = null;
-        throw e;
-      });
+  Future<void> ensureInitialized() async {
+    await ready;
+    if (_disposed) throw StateError('Ad service disposed');
+    return _init ??= YandexAds.initialize().timeout(_loadTimeout).catchError((
+      Object e,
+    ) {
+      _init = null;
+      throw e;
+    });
+  }
 
   /// Без сети загрузка не должна висеть: кнопка «За ролик» ждёт не дольше.
   static const _loadTimeout = Duration(seconds: 8);

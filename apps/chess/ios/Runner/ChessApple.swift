@@ -64,6 +64,10 @@ final class ChessApple: NSObject, FlutterPlugin {
       result("notRequired")
       return
     }
+    guard UIApplication.shared.applicationState == .active else {
+      result(Self.trackingStatus())
+      return
+    }
     ATTrackingManager.requestTrackingAuthorization { status in
       DispatchQueue.main.async { result(Self.name(status)) }
     }

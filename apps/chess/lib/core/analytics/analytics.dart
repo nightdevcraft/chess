@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:chess/core/analytics/appmetrica_analytics.dart';
 import 'package:chess/core/config/app_config.dart';
+import 'package:chess/core/platform/apple_services.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,9 @@ final analyticsProvider = Provider<Analytics>((ref) {
   final key = ref.watch(appConfigProvider).metricaApiKey;
   if (!enabled) unawaited(AppMetricaAnalytics.stop());
   if (!enabled || !kReleaseMode || key.isEmpty) return const NoAnalytics();
-  return AppMetricaAnalytics(apiKey: key);
+  final analytics = AppMetricaAnalytics(apiKey: key, ready: ref.watch(trackingConsentProvider).whenSettled);
+  ref.onDispose(analytics.close);
+  return analytics;
 });
 
 /// Ошибка в метрику событием `app_error`: где, тип и начало сообщения.

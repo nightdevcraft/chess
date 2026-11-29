@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chess/core/ads/yandex_ad_service.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,8 @@ void main() {
     const create = MethodChannel('yandex_mobileads.createAdLoader');
     final stages = <String>[];
     final loaderDestroyed = <int>[];
+    final consent = Completer<void>();
+    var initCount = 0;
     var loadCount = 0;
     var showCount = 0;
 
@@ -22,6 +26,7 @@ void main() {
         );
 
     messenger.setMockMethodCallHandler(init, (call) async {
+      initCount++;
       expectSync(call.method, 'initialize');
       return null;
     });
@@ -95,11 +100,16 @@ void main() {
 
     final service = YandexAdService(
       units: const AdUnits(),
+      ready: consent.future,
       telemetry: (_, stage, {placement, reason}) =>
           stages.add(reason == null ? stage : '$stage/$reason'),
     );
 
     service.preloadInterstitial();
+    await tester.pump(const Duration(seconds: 20));
+    expect(initCount, 0);
+    expect(loadCount, 0);
+    consent.complete();
     await tester.pump();
     await tester.pump(const Duration(seconds: 20));
     expect(service.isInterstitialReady, isFalse);

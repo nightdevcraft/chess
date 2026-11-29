@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:chess/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Разрешение на отслеживание (App Tracking Transparency).
@@ -14,7 +17,7 @@ enum TrackingStatus {
   notRequired;
 
   static TrackingStatus parse(String? s) =>
-      values.firstWhere((v) => v.name == s, orElse: () => notRequired);
+      values.firstWhere((v) => v.name == s, orElse: () => notDetermined);
 }
 
 /// Системные службы Apple, которых нет в пакетах: ATT и окно оценки.
@@ -30,13 +33,13 @@ abstract interface class AppleServices {
   Future<bool> requestReview();
 }
 
-/// Свой канал `<prefix>/apple` к Swift (`ChessApple.swift` на iOS и
-/// macOS), без пакетов. На Android и прочих
+/// Свой канал `<prefix>/apple` к Swift (`ChessApple.swift` на iOS,
+/// `ChessApple.swift` на macOS), без пакетов. На Android и прочих
 /// платформах канал не вызывается вовсе.
 final class ChannelAppleServices implements AppleServices {
   ChannelAppleServices(AppConfig config, {TargetPlatform? platform})
-      : _channel = MethodChannel('${config.channelPrefix}/apple'),
-        _platform = platform;
+    : _channel = MethodChannel('${config.channelPrefix}/apple'),
+      _platform = platform;
 
   final MethodChannel _channel;
   final TargetPlatform? _platform;
@@ -58,41 +61,101 @@ final class ChannelAppleServices implements AppleServices {
   }
 
   @override
-  Future<TrackingStatus> trackingStatus() async => TrackingStatus.parse(await _call<String>('trackingStatus'));
+  Future<TrackingStatus> trackingStatus() async => _apple
+      ? TrackingStatus.parse(await _call<String>('trackingStatus'))
+      : TrackingStatus.notRequired;
 
   @override
-  Future<TrackingStatus> requestTracking() async => TrackingStatus.parse(await _call<String>('requestTracking'));
+  Future<TrackingStatus> requestTracking() async => _apple
+      ? TrackingStatus.parse(await _call<String>('requestTracking'))
+      : TrackingStatus.notRequired;
 
   @override
-  Future<bool> requestReview() async => await _call<bool>('requestReview') ?? false;
+  Future<bool> requestReview() async =>
+      await _call<bool>('requestReview') ?? false;
 }
 
 final appleServicesProvider = Provider<AppleServices>(
   (ref) => ChannelAppleServices(ref.watch(appConfigProvider)),
 );
 
-/// Запрос ATT ровно перед первым показом рекламы — ролика по нажатию или
-/// первой межстраничной. Где он не нужен ([Distribution.trackingPrompt]),
-/// ничего не делает. Ответ ни на что не влияет: реклама и награда — при
-/// любом.
+/// Запрашивает ATT после первого кадра в активном приложении. Реклама
+/// и метрика ждут явного статуса, а игра запускается сразу.
 final class TrackingConsent {
-  TrackingConsent(this._apple, {required this.enabled});
+  TrackingConsent(
+    this._apple, {
+    required this.enabled,
+    this.launchDelay = kTrackingLaunchDelay,
+  }) {
+    if (!enabled) _settled.complete();
+  }
 
   final AppleServices _apple;
   final bool enabled;
+  final Duration launchDelay;
 
-  /// Спросить, если ещё не спрашивали. Ошибки не мешают показу рекламы.
-  Future<void> askBeforeAd() async {
-    if (!enabled) return;
-    try {
-      if (await _apple.trackingStatus() != TrackingStatus.notDetermined) return;
-      await _apple.requestTracking();
-    } catch (_) {
-      // Без ответа реклама всё равно показывается — без IDFA.
+  final _settled = Completer<void>();
+  Future<void>? _launch;
+
+  Future<void> get whenSettled => _settled.future;
+  bool get isSettled => _settled.isCompleted;
+
+  /// Единственный процесс запроса. При гонке с системным диалогом iOS
+  /// может вернуть notDetermined даже без заметного перехода в фон.
+  Future<void> askAtLaunch() => _launch ??= _askAtLaunch();
+
+  Future<void> _askAtLaunch() async {
+    if (isSettled) return;
+    while (!isSettled) {
+      await _untilResumed();
+      await Future<void>.delayed(launchDelay);
+      if (!_isResumed) continue;
+
+      for (var attempt = 0; attempt < 3 && _isResumed; attempt++) {
+        if (attempt != 0) await Future<void>.delayed(launchDelay);
+        if (!_isResumed) break;
+        try {
+          var status = await _apple.trackingStatus();
+          if (status == TrackingStatus.notDetermined && _isResumed) {
+            status = await _apple.requestTracking();
+          }
+          if (status != TrackingStatus.notDetermined) {
+            _settled.complete();
+            return;
+          }
+        } catch (_) {
+          // Ошибка канала оставляет ATT неопределённым.
+        }
+      }
+
+      await _until((s) => s != AppLifecycleState.resumed);
     }
   }
 
+  static bool get _isResumed =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  static Future<void> _untilResumed() =>
+      _until((s) => s == AppLifecycleState.resumed);
+
+  static Future<void> _until(bool Function(AppLifecycleState) test) {
+    final now = WidgetsBinding.instance.lifecycleState;
+    if (now != null && test(now)) return Future.value();
+    final done = Completer<void>();
+    late final AppLifecycleListener listener;
+    listener = AppLifecycleListener(
+      onStateChange: (s) {
+        if (!test(s)) return;
+        listener.dispose();
+        done.complete();
+      },
+    );
+    return done.future;
+  }
 }
+
+/// См. [TrackingConsent.launchDelay].
+const kTrackingLaunchDelay = Duration(milliseconds: 800);
 
 final trackingConsentProvider = Provider<TrackingConsent>(
   (ref) => TrackingConsent(

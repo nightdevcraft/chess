@@ -2,6 +2,7 @@ import 'package:chess/core/ads/ad_telemetry.dart';
 import 'package:chess/core/ads/yandex_ad_service.dart';
 import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
+import 'package:chess/core/platform/apple_services.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,6 +64,7 @@ final adServiceProvider = Provider<AdService>((ref) {
   final AdService service = config.adsEnabled && !unlockAll
       ? YandexAdService(
           units: config.adUnits,
+          ready: ref.watch(trackingConsentProvider).whenSettled,
           rewardedOnly: config.rewardedOnly,
           telemetry: adTelemetry(
             () =>

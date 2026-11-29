@@ -15,13 +15,16 @@ ADS (Yandex Mobile Ads)
 - No ads when the app is opened or returns from the background.
 
 APP TRACKING TRANSPARENCY
-The system ATT prompt is shown right before the first ad is shown (the first
-rewarded video or the first interstitial), not at launch. The reward is given
-whatever the player answers, and the game works the same either way.
+On an iPhone or iPad with Settings > Privacy & Security > Tracking >
+Allow Apps to Request to Track enabled, launch Chess from a fresh install
+with no previous tracking decision. The system prompt appears automatically
+at launch, before the advertising and analytics SDKs initialize.
+Choose either option, then select Play and start a game. Both choices
+allow normal play. Subsequent launches respect the saved decision.
 
 HOW TO SEE A REWARDED VIDEO QUICKLY
 Open Collection (main menu or sidebar) -> tap any locked style marked
-"Watch video" -> the ATT prompt appears once -> the video plays -> the style
+"Watch video" -> the video plays -> the style
 is unlocked. Themed packs (Collection -> Packs, e.g. "Rome") are unlocked by
 several such videos; the progress is shown on the pack card.
 

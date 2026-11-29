@@ -12,6 +12,7 @@ import 'package:chess/core/ads/ads_coordinator.dart';
 import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/notifications/local_notifications.dart';
+import 'package:chess/core/platform/apple_services.dart';
 import 'package:chess/core/rate/rate_prompt_policy.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/startup/launch_counter.dart';
@@ -165,6 +166,10 @@ Future<void> main() async {
   final splash = await splashImage;
   runApp(splash == null ? app : SplashGate(image: splash, shownFor: launch.elapsed, child: app));
   signalMacFirstFrame();
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(container.read(trackingConsentProvider).askAtLaunch());
+  });
 
   // Свежий конфиг — после первого кадра: сеть не стоит между запуском и
   // экраном. Рекламы при открытии в игре нет намеренно: раздражает сильнее

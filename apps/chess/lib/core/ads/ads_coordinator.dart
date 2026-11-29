@@ -28,7 +28,7 @@ final class AdsCoordinator {
   final AdTelemetry _telemetry;
   bool _interstitialPending = false;
 
-  /// iOS: запрос ATT перед первым показом. `null` — не нужен.
+  /// До решения ATT полноэкранные показы пропускаются.
   final TrackingConsent? _tracking;
 
   /// Партия началась: самое время загрузить межстраничную на её конец.
@@ -41,7 +41,7 @@ final class AdsCoordinator {
   /// Партия закончилась и экран итога закрыт. Показывает межстраничную, если
   /// правила разрешают. Во время партии не вызывается.
   Future<bool> onBetweenGames() async {
-    if (!service.isAvailable) return false;
+    if (!service.isAvailable || _tracking?.isSettled == false) return false;
     final reason = _interstitialPending
         ? 'busy'
         : policy.skipReason(betweenGames: true);
@@ -56,7 +56,6 @@ final class AdsCoordinator {
     }
     _interstitialPending = true;
     try {
-      await _tracking?.askBeforeAd();
       if (!policy.rules.enabled) return false;
       final shown = await service.showInterstitial();
       if (shown) {
@@ -77,7 +76,7 @@ final class AdsCoordinator {
       AnalyticsEvent('ad_reward_request', {'placement': placement}),
     );
     // Показ и награда доступны при любом ответе на ATT.
-    await _tracking?.askBeforeAd();
+    if (_tracking?.isSettled == false) return RewardOutcome.failed;
     final outcome = await service.showRewarded(placement);
     if (outcome == RewardOutcome.rewarded) policy.onRewardedWatched();
     _analytics().send(
