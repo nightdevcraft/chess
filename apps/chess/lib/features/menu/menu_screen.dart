@@ -13,6 +13,7 @@ import 'package:chess/features/game/abandon.dart';
 import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/menu/daily_reward.dart';
+import 'package:chess/features/menu/pack_offer.dart';
 import 'package:chess/features/menu/play_home.dart';
 import 'package:chess/features/menu/update_banner.dart';
 import 'package:chess/features/progress/progress.dart';
@@ -39,14 +40,15 @@ class HomeScreen extends StatelessWidget {
 /// Награда дня сама — один раз за запуск, не на самом первом.
 bool _dailyShownThisRun = false;
 
-Future<void> maybeShowDaily(BuildContext context, WidgetRef ref) async {
-  if (_dailyShownThisRun || !context.mounted) return;
+Future<bool> maybeShowDaily(BuildContext context, WidgetRef ref) async {
+  if (_dailyShownThisRun || !context.mounted) return false;
   final p = ref.read(progressProvider);
   // Первый запуск — сначала обучение, награда подождёт до второй партии.
-  if (p.played == 0 && !p.tutorialDone) return;
-  if (!p.daily(DateTime.now()).available) return;
+  if (p.played == 0 && !p.tutorialDone) return false;
+  if (!p.daily(DateTime.now()).available) return false;
   _dailyShownThisRun = true;
   await showDailyReward(context, ref);
+  return true;
 }
 
 class MenuScreen extends ConsumerStatefulWidget {
@@ -60,7 +62,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => maybeShowDaily(context, ref));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showHomePrompt());
+  }
+
+  Future<void> _showHomePrompt() async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (await maybeShowDaily(context, ref) || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (await maybeShowPackOffer(context, ref) && mounted) _section(AppBranch.styles);
   }
 
   Future<void> _game(MatchStart start) async {
