@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:chess/core/ads/ad_rules.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/storage/kv_store.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -79,4 +82,49 @@ void main() {
     expect(await loader.refresh(), isNull);
     expect(called, isFalse);
   });
+
+  test(
+    'параллельные обновления применяются по порядку и сохраняют кэш при сбое',
+    () async {
+      const oldBody = '{"app":{"revision":"old"}}';
+      const newBody = '{"app":{"revision":"new"}}';
+      final kv = MemoryKvStore();
+      final first = Completer<String>();
+      final second = Completer<String>();
+      final failed = Completer<String>();
+      final responses = [first, second, failed];
+      var fetches = 0;
+      final loader = RemoteConfigLoader(
+        url: 'https://example.com/config.json',
+        kv: kv,
+        fetch: (_, _) => responses[fetches++].future,
+      );
+      final container = ProviderContainer.test(
+        overrides: [remoteConfigLoaderProvider.overrideWithValue(loader)],
+      );
+      final notifier = container.read(remoteConfigProvider.notifier);
+
+      final startup = notifier.refresh();
+      final resume = notifier.refresh();
+      final retry = notifier.refresh();
+
+      // Второй ответ готов раньше первого. Запросы должны пройти по очереди.
+      second.complete(newBody);
+      await Future<void>.delayed(Duration.zero);
+      expect(fetches, 1);
+
+      first.complete(oldBody);
+      await startup;
+      await resume;
+      expect(container.read(remoteConfigProvider).app['revision'], 'new');
+      expect(kv.get<String>('core.remoteConfig.raw'), newBody);
+
+      failed.completeError(StateError('сеть недоступна'));
+      await retry;
+      expect(fetches, 3);
+      expect(container.read(remoteConfigProvider).app['revision'], 'new');
+      expect(loader.cached().app['revision'], 'new');
+      expect(kv.get<String>('core.remoteConfig.raw'), newBody);
+    },
+  );
 }

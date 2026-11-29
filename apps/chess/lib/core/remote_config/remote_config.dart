@@ -119,11 +119,20 @@ final remoteConfigLoaderProvider = Provider<RemoteConfigLoader>(
 final remoteConfigProvider = NotifierProvider<RemoteConfigNotifier, RemoteConfig>(RemoteConfigNotifier.new);
 
 class RemoteConfigNotifier extends Notifier<RemoteConfig> {
+  Future<void> _refreshQueue = Future<void>.value();
+
   @override
   RemoteConfig build() => ref.watch(remoteConfigLoaderProvider).cached();
 
-  Future<void> refresh() async {
-    final fresh = await ref.read(remoteConfigLoaderProvider).refresh();
-    if (fresh != null) state = fresh;
+  Future<void> refresh() {
+    final currentRef = ref;
+    // Следующий запрос начнётся после записи в кэш и применения предыдущего.
+    final request = _refreshQueue.then((_) async {
+      if (!currentRef.mounted) return;
+      final fresh = await currentRef.read(remoteConfigLoaderProvider).refresh();
+      if (fresh != null && currentRef.mounted) state = fresh;
+    });
+    _refreshQueue = request.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return request;
   }
 }
