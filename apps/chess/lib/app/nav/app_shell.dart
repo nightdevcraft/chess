@@ -63,6 +63,10 @@ AdaptiveShellConfig<AppRoute> buildShellConfig({SectionHub? hub}) {
         ? ChromePlacement.left
         : ChromePlacement.bottom,
     railWidth: kRailWidth,
+    // Полосу над панелью (под строкой статуса или часами) пакет красит сам —
+    // по умолчанию цветом темы Material, и она выходила другого цвета.
+    // Красим тем же, что и панель.
+    rail: RailDecoration(backgroundColor: (context) => shellRailColor(BoardThemeScope.of(context))),
     // Системный «назад» в корне раздела ведёт в главное меню, а не закрывает
     // приложение. «Правила», открытые из настроек поверх них, закрываются
     // обычным «назад»: сначала снимаются экраны ветки.
@@ -302,7 +306,7 @@ class ShellRail extends ConsumerWidget {
     return SizedBox(
       width: kRailWidth,
       child: ColoredBox(
-        color: Color.alphaBlend(t.surface.withValues(alpha: 0.45), t.background),
+        color: shellRailColor(t),
         child: SafeArea(
           right: false,
           child: Padding(
@@ -401,3 +405,6 @@ class _RailItem extends StatelessWidget {
     );
   }
 }
+
+/// Цвет боковой панели разделов — и её самой, и полосы над ней.
+Color shellRailColor(BoardTheme t) => Color.alphaBlend(t.surface.withValues(alpha: 0.45), t.background);

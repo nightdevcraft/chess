@@ -1224,12 +1224,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stickersNardyOpen => 'Backgammon on RuStore';
 
   @override
-  String get settingsNardy => 'Backgammon';
-
-  @override
-  String get settingsNardyHint => 'Our other game, on RuStore';
-
-  @override
   String get packFree => 'Free';
 
   @override
@@ -1279,8 +1273,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stickersNardyOpenAppStore => 'Backgammon on the App Store';
 
   @override
-  String get settingsNardyHintAppStore => 'Our other game, on the App Store';
+  String get settingsDemoKeys => 'Demo keys';
 
   @override
-  String get settingsDemoKeys => 'Demo keys';
+  String get settingsGroupOurApps => 'Our apps';
+
+  @override
+  String get ourAppsShumok => 'Shumok';
+
+  @override
+  String get ourAppsShumokAbout => 'Rain, sea and white noise for sleep';
+
+  @override
+  String get ourAppsNardy => 'Backgammon';
+
+  @override
+  String get ourAppsNardyAbout => 'Long & short, vs computer or a friend';
+
+  @override
+  String get ourAppsOpen => 'Open';
+
+  @override
+  String get updateAvailable => 'A new version is available';
+
+  @override
+  String updateAvailableVersion(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateRequired =>
+      'This version is out of date, please update the app';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateDismiss => 'Dismiss';
 }

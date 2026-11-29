@@ -30,6 +30,7 @@ final class AppConfig {
     required this.appName,
     required this.packageName,
     required this.version,
+    this.build = 0,
     required this.channelPrefix,
     required this.privacyPolicyUrl,
     this.termsOfUseUrl = '',
@@ -41,6 +42,7 @@ final class AppConfig {
     this.metricaApiKey = '',
     this.remoteConfigUrl = '',
     this.supportEmail = '',
+    this.appStoreId = '',
   });
 
   final String appName;
@@ -49,6 +51,10 @@ final class AppConfig {
   final String packageName;
 
   final String version;
+
+  /// Номер сборки (`+N` в pubspec: versionCode, CFBundleVersion). По нему
+  /// плашка обновления сравнивает с конфигом; 0 — неизвестен, плашки нет.
+  final int build;
 
   /// Префикс имён платформенных каналов: `<prefix>/links`.
   final String channelPrefix;
@@ -79,6 +85,10 @@ final class AppConfig {
   final String remoteConfigUrl;
 
   final String supportEmail;
+
+  /// Apple ID приложения в App Store (только цифры). Пусто — ссылок на
+  /// App Store нет.
+  final String appStoreId;
 
   /// Магазин, из которого стоит приложение. Им подписаны «Оценить в …».
   String get storeName => distribution.store == Store.appStore ? 'App Store' : 'RuStore';

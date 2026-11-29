@@ -1236,12 +1236,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stickersNardyOpen => 'Нарды в RuStore';
 
   @override
-  String get settingsNardy => 'Нарды';
-
-  @override
-  String get settingsNardyHint => 'Наша вторая игра — в RuStore';
-
-  @override
   String get packFree => 'Бесплатно';
 
   @override
@@ -1292,8 +1286,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stickersNardyOpenAppStore => 'Нарды в App Store';
 
   @override
-  String get settingsNardyHintAppStore => 'Наша вторая игра — в App Store';
+  String get settingsDemoKeys => 'Демо-ключи';
 
   @override
-  String get settingsDemoKeys => 'Демо-ключи';
+  String get settingsGroupOurApps => 'Наши приложения';
+
+  @override
+  String get ourAppsShumok => 'Шумок';
+
+  @override
+  String get ourAppsShumokAbout => 'Дождь, море и белый шум для сна';
+
+  @override
+  String get ourAppsNardy => 'Нарды';
+
+  @override
+  String get ourAppsNardyAbout => 'Длинные и короткие, с компьютером и вдвоём';
+
+  @override
+  String get ourAppsOpen => 'Открыть';
+
+  @override
+  String get updateAvailable => 'Доступна новая версия';
+
+  @override
+  String updateAvailableVersion(String version) {
+    return 'Доступна версия $version';
+  }
+
+  @override
+  String get updateRequired => 'Эта версия устарела, обновите приложение';
+
+  @override
+  String get updateAction => 'Обновить';
+
+  @override
+  String get updateDismiss => 'Скрыть';
 }

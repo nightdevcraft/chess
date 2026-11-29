@@ -22,6 +22,43 @@ final class ExternalLinks {
     }
   }
 
+  /// Пакет магазина, установившего приложение (`ru.vk.store`,
+  /// `com.android.vending`). Только Android; `null` — установлено вручную,
+  /// из IDE или узнать нечем.
+  Future<String?> installerPackage() async {
+    try {
+      return await _channel.invokeMethod<String>('installerPackage');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Стоит ли приложение [package]. Только Android и только пакеты из
+  /// `<queries>` манифеста; `false` — нет или узнать нечем.
+  Future<bool> isInstalled(String package) async {
+    try {
+      return await _channel.invokeMethod<bool>('isInstalled', package) ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Запустить приложение [package]. `false` — не вышло: нет приложения или
+  /// его стартовой активности.
+  Future<bool> launch(String package) async {
+    try {
+      return await _channel.invokeMethod<bool>('launch', package) ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   Future<bool> openPrivacyPolicy() => open(config.privacyPolicyUrl);
 
   Future<bool> openTermsOfUse() => open(config.termsOfUseUrl);

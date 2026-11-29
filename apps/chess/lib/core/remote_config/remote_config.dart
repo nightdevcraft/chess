@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:chess/core/ads/ad_rules.dart';
 import 'package:chess/core/config/app_config.dart';
+import 'package:chess/core/remote_config/app_update.dart';
 import 'package:chess/core/storage/kv_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,23 +13,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// ```json
 /// {
-///   "version": 1,
+///   "schema": 1,     // версия формата; старое имя поля — "version"
 ///   "ads": {
 ///     "interstitial": {"minIntervalSec": 210, "firstAfterGames": 1},
 ///     "banner": true
 ///   },
-///   "app": { ... }   // всё, что относится к конкретной игре
+///   "app": { ... },  // всё, что относится к конкретной игре
+///   "update": {      // последняя сборка в магазине, формат Шумка, см. [PlatformUpdate]
+///     "android": {"latest_version": "1.0.0", "latest_build": 1, ...},
+///     "ios": {"latest_version": "1.0.0", "latest_build": 1, ...}
+///   }
 /// }
 /// ```
 final class RemoteConfig {
   const RemoteConfig({
     this.interstitial = const InterstitialRules(),
     this.bannerEnabled = true,
+    this.update = AppUpdates.none,
     this.app = const {},
   });
 
   final InterstitialRules interstitial;
   final bool bannerEnabled;
+
+  /// Плашка «Доступно обновление».
+  final AppUpdates update;
 
   /// Раздел конкретной игры: награды, турниры, новые темы. Разбирает
   /// приложение.
@@ -36,18 +45,26 @@ final class RemoteConfig {
 
   static const RemoteConfig defaults = RemoteConfig();
 
+  /// Версия формата, которую понимает эта сборка.
+  static const int supportedSchema = 1;
+
   /// Разбор терпим к мусору: битое поле — значение по умолчанию, битый
-  /// документ целиком — `null`.
+  /// документ целиком — `null`. Чужая `schema` (как в Шумке) — тоже `null`:
+  /// несовместимый формат старые сборки пропускают и живут на кэше. Поля
+  /// нет — формат первый.
   static RemoteConfig? tryParse(String source) {
     try {
       final json = jsonDecode(source);
       if (json is! Map) return null;
+      final schema = json['schema'] ?? json['version'];
+      if (schema != null && schema != supportedSchema) return null;
       final ads = json['ads'];
       final adsMap = ads is Map ? ads : const <String, Object?>{};
       final app = json['app'];
       return RemoteConfig(
         interstitial: InterstitialRules.fromJson(adsMap['interstitial']),
         bannerEnabled: adsMap['banner'] is bool ? adsMap['banner'] as bool : true,
+        update: AppUpdates.fromJson(json['update']),
         app: app is Map ? app.cast<String, Object?>() : const {},
       );
     } on FormatException {

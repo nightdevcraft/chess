@@ -1063,7 +1063,14 @@ class _Captured extends StatelessWidget {
     final taken = state.game.lostBy(side.opposite);
     final plus = _materialFor(state, side);
     if (taken.isEmpty && plus <= 0) return const SizedBox.shrink();
-    return Row(
+    // Взятых может быть много, а места мало (полоса игроков на внешнем экране
+    // iPhone Duo в альбоме — 80 pt): тогда строка целиком ужимается, а не
+    // вылезает за край. Где помещается — прежний размер.
+    // Мелкие фигуры цвета фона (чёрные на тёмной панели, белые на светлой)
+    // не видны — под них подложка цвета клетки другого тона, как на доске.
+    final dark = ThemeData.estimateBrightnessForColor(t.surface) == Brightness.dark;
+    final pieceDark = side.opposite == Side.black;
+    final Widget pieces = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Фигуры внахлёст, как на доске у игрока сбоку.
@@ -1077,8 +1084,30 @@ class _Captured extends StatelessWidget {
               child: PieceIcon(role: r, side: side.opposite, theme: t.classic, size: size),
             ),
           ),
-        if (plus > 0) ...[const SizedBox(width: 6), Text('+$plus', style: body(13, weight: 700, color: t.textMuted))],
       ],
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (taken.isNotEmpty)
+            dark == pieceDark
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: pieceDark ? t.squareLight : t.squareDark,
+                      borderRadius: BorderRadius.circular(size * 0.35),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: size * 0.25, vertical: 1),
+                      child: pieces,
+                    ),
+                  )
+                : pieces,
+          if (plus > 0) ...[const SizedBox(width: 6), Text('+$plus', style: body(13, weight: 700, color: t.textMuted))],
+        ],
+      ),
     );
   }
 }
@@ -1712,7 +1741,10 @@ class _LowBar extends StatelessWidget {
       children: [
         _SideDot(side: side),
         const SizedBox(width: 8),
-        Flexible(
+        // Имя — сколько ему нужно (длинное — с многоточием), остальное —
+        // взятым фигурам: при двух `Flexible` им доставалась только половина.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 110),
           child: Text(
             name,
             maxLines: 1,
@@ -1721,8 +1753,11 @@ class _LowBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Flexible(
-          child: _Captured(state: s, side: side, size: 14),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Captured(state: s, side: side, size: 14),
+          ),
         ),
       ],
     );
@@ -1742,8 +1777,10 @@ class _LowBar extends StatelessWidget {
           ],
           const ArmyToggle(),
           const SizedBox(width: 6),
-          SizedBox(
-            width: 190,
+          // Игрокам — больше места, чем подсказке: взятых фигур к концу
+          // партии полтора десятка, и в прежние 190 pt они не помещались.
+          Expanded(
+            flex: 3,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1755,7 +1792,7 @@ class _LowBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: _MessageLine(state: s)),
+          Expanded(flex: 2, child: _MessageLine(state: s)),
           const SizedBox(width: 10),
           ..._moveActions(
             context,

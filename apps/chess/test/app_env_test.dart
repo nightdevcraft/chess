@@ -8,18 +8,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // Сверяется только версия (до «+»): номер сборки меняется на каждую
-  // загрузку в магазин, версия может остаться прежней.
-  String? versionName(String pubspec) =>
-      RegExp(r'^version:\s*([0-9.]+)\+', multiLine: true).firstMatch(pubspec)?.group(1);
+  // Сверяются и версия, и номер сборки: по номеру сборки плашка обновления
+  // сравнивает себя с удалённым конфигом. Строка `version:` без `+N` — тоже
+  // ошибка, а не повод пропустить сверку.
+  String? pubspecVersion(String pubspec) =>
+      RegExp(r'^version:\s*(\S+)\s*$', multiLine: true).firstMatch(pubspec)?.group(1);
 
-  test('версия в env.dart совпадает с pubspec.yaml', () {
-    expect(versionName(File('pubspec.yaml').readAsStringSync()), kAppVersion);
+  test('версия и сборка в env.dart совпадают с pubspec.yaml', () {
+    final source = File('pubspec.yaml').readAsStringSync();
+    expect(source, contains('name: chess'));
+    expect(pubspecVersion(source), '$kAppVersion+$kAppBuild');
   });
 
-  test('новый номер сборки при той же версии сверку не ломает', () {
-    expect(versionName('name: chess\nversion: 1.0.3+4\n'), '1.0.3');
-    expect(versionName('name: chess\nversion: 1.0.3+12\n'), '1.0.3');
+  test('расхождение версии или номера сборки сверку ломает', () {
+    expect(pubspecVersion('name: chess\nversion: 1.0.3+4\n'), '1.0.3+4');
+    expect(pubspecVersion('name: chess\nversion: 1.0.4+7\n'), isNot('1.0.3+7'));
+    expect(pubspecVersion('name: chess\nversion: 1.0.4+8\n'), isNot('1.0.4+7'));
+    expect(pubspecVersion('name: chess\nversion: 1.0.4\n'), isNot('1.0.4+7'));
   });
 
   Distribution dist(String flag, TargetPlatform p, {String appStoreId = '', String shumok = '', String nardy = ''}) =>
@@ -243,6 +248,22 @@ void main() {
       for (final p in TargetPlatform.values) {
         expect(buildAppConfig(platform: p).adsEnabled, isFalse, reason: '$p');
       }
+    });
+
+    test('удалённый конфиг: пустой define — боевой адрес', () {
+      for (final p in TargetPlatform.values) {
+        expect(buildAppConfig(platform: p).remoteConfigUrl, isNotEmpty, reason: '$p');
+      }
+      expect(remoteConfigUrlFor(define: ''), kRemoteConfigUrl);
+      expect(remoteConfigUrlFor(define: '  '), kRemoteConfigUrl);
+      expect(remoteConfigUrlFor(define: ' https://example.com/c.json '), 'https://example.com/c.json');
+      expect(kRemoteConfigUrl, 'https://nightdevcraft.ru/chess/config.json');
+    });
+
+    test('номер сборки и Apple ID доходят до конфига', () {
+      final c = buildAppConfig(platform: TargetPlatform.android);
+      expect(c.build, kAppBuild);
+      expect(c.appStoreId, kAppStoreId);
     });
 
     test('macOS: ключ метрики не попадает в конфиг', () {

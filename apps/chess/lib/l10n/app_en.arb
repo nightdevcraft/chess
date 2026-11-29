@@ -340,8 +340,6 @@
   "rulesNotationIntro": "This is how moves appear in the game's move list. A letter for the piece, then the square it moved to; each number is a pair of White's and Black's moves.",
   "stickersNardyText": "Love delivering mate? Try Backgammon: calculation wins there too, and the dice add excitement.",
   "stickersNardyOpen": "Backgammon on RuStore",
-  "settingsNardy": "Backgammon",
-  "settingsNardyHint": "Our other game, on RuStore",
   "packFree": "Free",
   "packFreeOpen": "Unlock for free",
   "packOpen": "Unlock",
@@ -357,6 +355,16 @@
   "settingsSourceCode": "Source code",
   "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess",
   "stickersNardyOpenAppStore": "Backgammon on the App Store",
-  "settingsNardyHintAppStore": "Our other game, on the App Store",
-  "settingsDemoKeys": "Demo keys"
+  "settingsDemoKeys": "Demo keys",
+  "settingsGroupOurApps": "Our apps",
+  "ourAppsShumok": "Shumok",
+  "ourAppsShumokAbout": "Rain, sea and white noise for sleep",
+  "ourAppsNardy": "Backgammon",
+  "ourAppsNardyAbout": "Long & short, vs computer or a friend",
+  "ourAppsOpen": "Open",
+  "updateAvailable": "A new version is available",
+  "updateAvailableVersion": "Version {version} is available",
+  "updateRequired": "This version is out of date, please update the app",
+  "updateAction": "Update",
+  "updateDismiss": "Dismiss"
 }

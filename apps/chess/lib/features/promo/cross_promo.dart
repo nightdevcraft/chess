@@ -5,12 +5,13 @@ import 'package:chess/core/config/app_config.dart';
 /// `kAppleCrossPromo`; до этого Нард там не видно (см. [Distribution.nardyUrl]).
 const String kNardyUrl = 'https://www.rustore.ru/catalog/app/ru.nightdevcraft.nardy';
 
-/// Где показывать Нарды: строка в настройках и карточка стикера «Мат!»
-/// (он открывается почти сразу — первой победой матом). Отключить место —
-/// убрать его из набора.
-enum NardyPromoPlace { settings, sticker }
+/// Где показывать Нарды: карточка стикера «Мат!» (он открывается почти
+/// сразу — первой победой матом). Отключить место — убрать его из набора.
+/// В настройках Нарды — в разделе «Наши приложения» (только Android, см.
+/// `our_apps.dart`).
+enum NardyPromoPlace { sticker }
 
-const Set<NardyPromoPlace> kNardyPromoPlaces = {NardyPromoPlace.settings, NardyPromoPlace.sticker};
+const Set<NardyPromoPlace> kNardyPromoPlaces = {NardyPromoPlace.sticker};
 
 const String kNardyStickerId = 'sticker.03_mate';
 

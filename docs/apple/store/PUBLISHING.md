@@ -44,7 +44,9 @@
      похоже, уже iOS-блоки), с фильтрами тематик без 18+;
    - `CHESS_METRICA_KEY` — ключ приложения AppMetrica **для iOS** (отдельный от Android);
    - `CHESS_REMOTE_CONFIG_URL` — `https://nightdevcraft.ru/chess/config.json`
-     (может быть пуст — тогда приложение живёт на встроенном конфиге).
+     (может быть пуст — тогда тот же боевой адрес, `kRemoteConfigUrl` в
+     `env.dart`; источник — `docs/config/config.json`, раздел `update` — плашка
+     обновления, `latest_build` поднимать после модерации).
    - `CHESS_AD_APP_OPEN` и `CHESS_APPSTORE_ID` больше не читаются — можно удалить.
 2. `apps/chess/lib/app/env.dart`:
    - `kAppStoreId` — Apple ID приложения из Connect (App Information → Apple ID,

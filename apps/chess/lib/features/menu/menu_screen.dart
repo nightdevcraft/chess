@@ -5,6 +5,7 @@ import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
+import 'package:chess/core/remote_config/app_update.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/content/tips.dart';
 import 'package:chess/features/events/event_card.dart';
@@ -13,6 +14,7 @@ import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/menu/daily_reward.dart';
 import 'package:chess/features/menu/play_home.dart';
+import 'package:chess/features/menu/update_banner.dart';
 import 'package:chess/features/progress/progress.dart';
 import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/sticker_image.dart';
@@ -193,6 +195,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               EventCard(textSize: ui.text, smallSize: ui.small),
             ],
             const SizedBox(height: 20),
+            // Плашка обновления — над разделами.
+            if (ref.watch(updateBannerProvider) != null) ...[const UpdateBanner(), const SizedBox(height: 16)],
             GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),

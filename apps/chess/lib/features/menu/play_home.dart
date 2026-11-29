@@ -3,6 +3,7 @@ import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
+import 'package:chess/core/remote_config/app_update.dart';
 import 'package:chess/features/board/board_scene.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/board/board_view.dart';
@@ -13,6 +14,7 @@ import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/menu/daily_reward.dart';
 import 'package:chess/features/menu/menu_screen.dart';
+import 'package:chess/features/menu/update_banner.dart';
 import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/styles_catalog.dart';
 import 'package:chess/features/settings/game_settings.dart';
@@ -60,6 +62,7 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
       onStart: (start) => _game(start),
     );
     final side = <Widget>[
+      if (ref.watch(updateBannerProvider) != null) const UpdateBanner(),
       if (ref.watch(activeSeasonProvider) != null) const EventCard(),
       if (saved != null)
         _SavedCard(saved: saved, onContinue: () => _game(const ResumeMatch())),

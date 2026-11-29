@@ -69,6 +69,7 @@ final _config = AppConfig(
   appName: 'Нарды',
   packageName: 'ru.nightdevcraft.chess',
   version: '0.2.0',
+  build: 1,
   channelPrefix: 'chess',
   privacyPolicyUrl: 'https://example.com',
   distribution: Distribution.resolve(

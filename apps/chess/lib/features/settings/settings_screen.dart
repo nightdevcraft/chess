@@ -4,17 +4,16 @@ import 'package:chess/app/env.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
 import 'package:chess/app/widgets.dart';
-import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/notifications/local_notifications.dart';
 import 'package:chess/core/platform/external_links.dart';
 import 'package:chess/core/remote_config/remote_config.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:chess/features/progress/styles_catalog.dart';
-import 'package:chess/features/promo/cross_promo.dart';
 import 'package:chess/features/reminders/reminders.dart';
 import 'package:chess/features/settings/dev_notification_tile.dart';
 import 'package:chess/features/settings/game_settings.dart';
+import 'package:chess/features/settings/our_apps.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -170,19 +169,6 @@ class SettingsScreen extends ConsumerWidget {
           trailing: const Icon(Icons.open_in_new_rounded),
           onTap: links.openStorePage,
         ),
-      if (nardyPromoAt(config, NardyPromoPlace.settings))
-        ListTile(
-          leading: const Icon(Icons.casino_rounded),
-          title: Text(l.settingsNardy),
-          subtitle: Text(config.distribution.store == Store.appStore ? l.settingsNardyHintAppStore : l.settingsNardyHint),
-          trailing: const Icon(Icons.open_in_new_rounded),
-          onTap: () {
-            ref
-                .read(analyticsProvider)
-                .send(const AnalyticsEvent('cross_promo_click', {'app': 'nardy', 'source': 'settings'}));
-            links.open(config.distribution.nardyUrl);
-          },
-        ),
       ListTile(
         title: Text(l.settingsPrivacyPolicy),
         trailing: const Icon(Icons.open_in_new_rounded),
@@ -233,12 +219,15 @@ class SettingsScreen extends ConsumerWidget {
       if (kDevTools) ...const [DevEventTile(), DevNotificationTile(), DevRateTile()],
       ListTile(dense: true, subtitle: Text(l.settingsNoMoney)),
     ];
-    final groups = [
-      (l.settingsGroupGame, game),
-      (l.settingsGroupRules, rules),
-      (l.settingsGroupLook, look),
-      (l.settingsGroupAbout, about),
-    ];
+    final gameGroup = (l.settingsGroupGame, game);
+    final rulesGroup = (l.settingsGroupRules, rules);
+    final lookGroup = (l.settingsGroupLook, look);
+    final aboutGroup = (l.settingsGroupAbout, about);
+    // «Наши приложения» — только на Android; у Apple раздела нет вовсе.
+    final ourAppsGroup = hasOurApps
+        ? (l.settingsGroupOurApps, <Widget>[for (final a in kOurApps) OurAppTile(a)])
+        : null;
+    final groups = [gameGroup, rulesGroup, lookGroup, ?ourAppsGroup, aboutGroup];
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsTitle), leading: shellLeading(context)),
       body: LayoutBuilder(
@@ -252,11 +241,11 @@ class SettingsScreen extends ConsumerWidget {
             );
           }
           // Планшет и десктоп: группы — карточками в две колонки.
-          Widget column(List<int> which) => Column(
+          Widget column(List<(String, List<Widget>)> which) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final i in which) ...[
-                _Card(title: groups[i].$1, children: groups[i].$2),
+              for (final (title, items) in which) ...[
+                _Card(title: title, children: items),
                 const SizedBox(height: 20),
               ],
             ],
@@ -267,9 +256,9 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Игра и «О приложении» — слева, правила и вид — справа.
-                Expanded(child: column(const [0, 3])),
+                Expanded(child: column([gameGroup, aboutGroup])),
                 const SizedBox(width: 20),
-                Expanded(child: column(const [1, 2])),
+                Expanded(child: column([rulesGroup, lookGroup, ?ourAppsGroup])),
               ],
             ),
           );

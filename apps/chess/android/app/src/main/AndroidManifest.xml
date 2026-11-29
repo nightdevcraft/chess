@@ -54,5 +54,9 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- «Наши приложения»: без этих записей с Android 11 система не
+             говорит, установлены ли они, и не даёт их запустить. -->
+        <package android:name="ru.nightdevcraft.shumok"/>
+        <package android:name="ru.nightdevcraft.nardy"/>
     </queries>
 </manifest>

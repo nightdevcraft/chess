@@ -21,6 +21,7 @@ import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/sticker_image.dart';
 import 'package:chess/features/progress/styles_catalog.dart';
 import 'package:chess/features/reminders/reminders.dart';
+import 'package:chess/features/settings/our_apps.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -65,6 +66,7 @@ class _ChessAppState extends ConsumerState<ChessApp> with WidgetsBindingObserver
     }
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(activeSeasonProvider);
+      ref.invalidate(installedOurAppsProvider);
       _scheduleSeasonMidnight();
       unawaited(ref.read(remoteConfigProvider.notifier).refresh());
     } else {

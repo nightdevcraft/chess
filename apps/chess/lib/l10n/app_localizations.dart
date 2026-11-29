@@ -2138,18 +2138,6 @@ abstract class AppLocalizations {
   /// **'Нарды в RuStore'**
   String get stickersNardyOpen;
 
-  /// No description provided for @settingsNardy.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нарды'**
-  String get settingsNardy;
-
-  /// No description provided for @settingsNardyHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Наша вторая игра — в RuStore'**
-  String get settingsNardyHint;
-
   /// No description provided for @packFree.
   ///
   /// In ru, this message translates to:
@@ -2240,17 +2228,77 @@ abstract class AppLocalizations {
   /// **'Нарды в App Store'**
   String get stickersNardyOpenAppStore;
 
-  /// No description provided for @settingsNardyHintAppStore.
-  ///
-  /// In ru, this message translates to:
-  /// **'Наша вторая игра — в App Store'**
-  String get settingsNardyHintAppStore;
-
   /// No description provided for @settingsDemoKeys.
   ///
   /// In ru, this message translates to:
   /// **'Демо-ключи'**
   String get settingsDemoKeys;
+
+  /// No description provided for @settingsGroupOurApps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наши приложения'**
+  String get settingsGroupOurApps;
+
+  /// No description provided for @ourAppsShumok.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шумок'**
+  String get ourAppsShumok;
+
+  /// No description provided for @ourAppsShumokAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дождь, море и белый шум для сна'**
+  String get ourAppsShumokAbout;
+
+  /// No description provided for @ourAppsNardy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нарды'**
+  String get ourAppsNardy;
+
+  /// No description provided for @ourAppsNardyAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Длинные и короткие, с компьютером и вдвоём'**
+  String get ourAppsNardyAbout;
+
+  /// No description provided for @ourAppsOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get ourAppsOpen;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна новая версия'**
+  String get updateAvailable;
+
+  /// No description provided for @updateAvailableVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version}'**
+  String updateAvailableVersion(String version);
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта версия устарела, обновите приложение'**
+  String get updateRequired;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get updateAction;
+
+  /// No description provided for @updateDismiss.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть'**
+  String get updateDismiss;
 }
 
 class _AppLocalizationsDelegate

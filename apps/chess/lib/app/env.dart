@@ -30,6 +30,7 @@ abstract final class AppEnv {
 
   static const String metricaKey = String.fromEnvironment('CHESS_METRICA_KEY');
 
+  /// Пусто или не задан — [kRemoteConfigUrl].
   static const String remoteConfigUrl = String.fromEnvironment('CHESS_REMOTE_CONFIG_URL');
 
   /// Дев-инструменты (например, «завершить партию» в меню партии) в
@@ -94,8 +95,19 @@ String? releaseConfigProblem(AppConfig c, {required TargetPlatform platform}) {
 /// Заголовок экрана с причиной: «Сборка собрана без ключей RuStore.»
 String releaseProblemTitle(TargetPlatform platform) => 'Сборка собрана без ключей ${_storeName(platform)}.';
 
-/// Версия приложения; держать в согласии с `pubspec.yaml`.
+/// Версия приложения и номер сборки; держать в согласии с `version:` в
+/// `pubspec.yaml` (`1.0.0+1`). Сверяет `test/app_env_test.dart`.
 const String kAppVersion = '1.0.0';
+const int kAppBuild = 1;
+
+/// Боевой удалённый конфиг (`docs/config/config.json` в репозитории). Им же
+/// пользуется сборка без `--dart-define` или с пустым адресом.
+const String kRemoteConfigUrl = 'https://nightdevcraft.ru/chess/config.json';
+
+/// Адрес удалённого конфига: из `CHESS_REMOTE_CONFIG_URL`, пусто —
+/// [kRemoteConfigUrl].
+String remoteConfigUrlFor({String define = AppEnv.remoteConfigUrl}) =>
+    define.trim().isEmpty ? kRemoteConfigUrl : define.trim();
 
 /// Сборки с дев-инструментами (debug, profile, `CHESS_DEV=true`) всегда
 /// показывают демо-рекламу Яндекса и не шлют метрику, даже если им передали
@@ -121,6 +133,7 @@ AppConfig buildAppConfig({TargetPlatform? platform, bool allowDemo = AppEnv.allo
     appName: 'Шахматы',
     packageName: _packageName,
     version: kAppVersion,
+    build: kAppBuild,
     channelPrefix: 'chess',
     privacyPolicyUrl: 'https://nightdevcraft.ru/chess/privacy',
     supportEmail: 'nightdevcraft@yandex.ru',
@@ -135,7 +148,8 @@ AppConfig buildAppConfig({TargetPlatform? platform, bool allowDemo = AppEnv.allo
         ? const AdUnits()
         : const AdUnits(rewarded: AppEnv.adRewarded, interstitial: AppEnv.adInterstitial, banner: AppEnv.adBanner),
     metricaApiKey: kDevTools || !distribution.metrica ? '' : AppEnv.metricaKey,
-    remoteConfigUrl: AppEnv.remoteConfigUrl,
+    remoteConfigUrl: remoteConfigUrlFor(),
+    appStoreId: kAppStoreId,
   );
 }
 

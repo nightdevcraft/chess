@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Магазин, к которому относится сборка: от него зависят ссылки и подписи
 /// («Оценить в RuStore» или «в App Store»).
-enum Store { rustore, appStore, none }
+enum Store { rustore, googlePlay, appStore, none }
 
 /// Как просить оценку после победы.
 enum ReviewMethod {
@@ -27,8 +27,8 @@ const bool kAppleCrossPromo = false;
 /// Решается один раз, из флага сборки (`CHESS_DIST`) и платформы, в
 /// [Distribution.resolve].
 ///
-/// Флаг действует только на своей платформе: `rustore` — на Android,
-/// `appstore` — на iOS. Любое другое сочетание и любая опечатка — сборка
+/// Флаг действует только на своей платформе: `rustore` и `googleplay` — на
+/// Android, `appstore` — на iOS. Любое другое сочетание и любая опечатка — сборка
 /// без рекламы и метрики. macOS бесплатна при любом флаге.
 @immutable
 final class Distribution {
@@ -47,7 +47,7 @@ final class Distribution {
     this.packsFree = false,
   });
 
-  /// `rustore`, `appstore`, `mac` или `none`.
+  /// `rustore`, `googleplay`, `appstore`, `mac` или `none`.
   final String id;
 
   final Store store;
@@ -107,6 +107,12 @@ final class Distribution {
     final appStoreRate = appStorePage.isEmpty ? '' : '$appStorePage?action=write-review';
     switch (platform) {
       case TargetPlatform.android:
+        // Будущая сборка для Google Play: пока без рекламы и метрики, но
+        // ссылки на магазин без известного установщика ведут в Google Play
+        // (см. `storeUrlsFor`).
+        if (flag == 'googleplay') {
+          return const Distribution(id: 'googleplay', store: Store.googlePlay);
+        }
         final store = flag == 'rustore';
         final page = 'https://www.rustore.ru/catalog/app/$packageName';
         return Distribution(

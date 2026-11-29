@@ -74,6 +74,8 @@ flutter:
     - assets/backdrops/
     - assets/sfx/
     - assets/stickers/
+    # Иконки «Наших приложений» в настройках (Android).
+    - assets/promo/
     # Экран запуска iOS и macOS (lib/app/splash.dart).
     - assets/splash/
   fonts:

@@ -13,14 +13,21 @@ void main() {
   setUp(() => debugSecretUnlockOverride = true);
   tearDown(() => debugSecretUnlockOverride = null);
 
+  Future<Finder> revealVersionRow(WidgetTester tester) async {
+    final row = find.byKey(kSettingsVersionRowKey).hitTestable();
+    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    return row;
+  }
+
   testWidgets('10 нажатий по версии переключают секрет', (tester) async {
     await setPhone(tester);
-    await tester.pumpWidget(app(const SettingsScreen()));
+    final kv = MemoryKvStore();
+    await tester.pumpWidget(app(const SettingsScreen(), kv: kv));
     await tester.pump(const Duration(milliseconds: 400));
 
-    final row = find.byKey(kSettingsVersionRowKey);
-    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
-    await tester.pump();
+    final row = await revealVersionRow(tester);
 
     bool unlocked() =>
         ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))).read(coreSettingsProvider).unlockAll;
@@ -42,11 +49,13 @@ void main() {
 
     await taps(10);
     expect(unlocked(), isTrue);
+    expect(kv.get<bool>('core.unlockAll'), isTrue);
     expect(find.text('Готово'), findsOneWidget);
     await dismissSnack();
 
     await taps(10);
     expect(unlocked(), isFalse);
+    expect(kv.get<bool>('core.unlockAll'), isFalse);
     // Прежний снекбар сначала уезжает, новый — выезжает.
     await tester.pump(const Duration(milliseconds: 800));
     expect(find.text('Отменено'), findsOneWidget);
@@ -70,8 +79,7 @@ void main() {
       await setPhone(tester);
       await tester.pumpWidget(app(const SettingsScreen(), kv: kv));
       await tester.pump(const Duration(milliseconds: 400));
-      final row = find.byKey(kSettingsVersionRowKey);
-      await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+      final row = await revealVersionRow(tester);
       for (var i = 0; i < 10; i++) {
         await tester.tap(row);
         await tester.pump(const Duration(milliseconds: 200));
@@ -84,12 +92,15 @@ void main() {
     }
 
     testWidgets('без secretTaps — 10 нажатий ничего не делают', (tester) async {
-      expect(await tenTaps(tester, MemoryKvStore()), isFalse);
+      final kv = MemoryKvStore();
+      expect(await tenTaps(tester, kv), isFalse);
+      expect(kv.get<bool>('core.unlockAll'), isNull);
     });
 
     testWidgets('secretTaps: true — включают', (tester) async {
       final kv = MemoryKvStore()..put('core.remoteConfig.raw', '{"app": {"secretTaps": true}}');
       expect(await tenTaps(tester, kv), isTrue);
+      expect(kv.get<bool>('core.unlockAll'), isTrue);
     });
 
     testWidgets('secretReset: true — режим выключается на старте', (tester) async {

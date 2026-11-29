@@ -701,8 +701,6 @@
   "rulesNotationIntro": "Так ходы записаны в списке ходов партии. Буква — фигура, потом поле, куда она пошла; номер — пара ходов белых и чёрных.",
   "stickersNardyText": "Любишь ставить мат? Попробуй Нарды — там тоже всё решает расчёт, а кубики добавляют азарта.",
   "stickersNardyOpen": "Нарды в RuStore",
-  "settingsNardy": "Нарды",
-  "settingsNardyHint": "Наша вторая игра — в RuStore",
   "packFree": "Бесплатно",
   "packFreeOpen": "Открыть бесплатно",
   "@settingsRateApp": {
@@ -732,6 +730,23 @@
   "settingsSourceCode": "Исходный код",
   "settingsSourceCodeHint": "GNU GPL v3 · github.com/nightdevcraft/chess",
   "stickersNardyOpenAppStore": "Нарды в App Store",
-  "settingsNardyHintAppStore": "Наша вторая игра — в App Store",
-  "settingsDemoKeys": "Демо-ключи"
+  "settingsDemoKeys": "Демо-ключи",
+  "settingsGroupOurApps": "Наши приложения",
+  "ourAppsShumok": "Шумок",
+  "ourAppsShumokAbout": "Дождь, море и белый шум для сна",
+  "ourAppsNardy": "Нарды",
+  "ourAppsNardyAbout": "Длинные и короткие, с компьютером и вдвоём",
+  "ourAppsOpen": "Открыть",
+  "updateAvailable": "Доступна новая версия",
+  "updateAvailableVersion": "Доступна версия {version}",
+  "@updateAvailableVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRequired": "Эта версия устарела, обновите приложение",
+  "updateAction": "Обновить",
+  "updateDismiss": "Скрыть"
 }

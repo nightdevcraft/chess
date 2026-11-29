@@ -8,6 +8,7 @@ import 'package:chess/core/ads/ads_coordinator.dart';
 import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/platform/external_links.dart';
+import 'package:chess/core/platform/store_links.dart';
 import 'package:chess/core/settings/core_settings.dart';
 import 'package:chess/features/board/board_effects.dart';
 import 'package:chess/features/board/board_texture.dart';
@@ -22,8 +23,10 @@ import 'package:chess/features/progress/sticker_image.dart';
 import 'package:chess/features/progress/styles_catalog.dart';
 import 'package:chess/features/promo/cross_promo.dart';
 import 'package:chess/features/settings/game_settings.dart';
+import 'package:chess/features/settings/our_apps.dart';
 import 'package:chess/l10n/l10n.dart';
 import 'package:chess_engine/chess_engine.dart' show Role, Side;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -717,6 +720,7 @@ class _StickerViewState extends ConsumerState<_StickerView> {
               const SizedBox(height: 16),
               _CrossPromo(
                 app: 'shumok',
+                package: kShumokPackage,
                 source: 'sticker_bedtime',
                 url: distribution.shumokUrl,
                 icon: Icons.nightlight_round,
@@ -728,6 +732,7 @@ class _StickerViewState extends ConsumerState<_StickerView> {
               const SizedBox(height: 16),
               _CrossPromo(
                 app: 'nardy',
+                package: kNardyPackage,
                 source: 'sticker_mate',
                 url: distribution.nardyUrl,
                 icon: Icons.casino_rounded,
@@ -749,6 +754,7 @@ class _StickerViewState extends ConsumerState<_StickerView> {
 class _CrossPromo extends ConsumerWidget {
   const _CrossPromo({
     required this.app,
+    required this.package,
     required this.source,
     required this.url,
     required this.icon,
@@ -757,6 +763,10 @@ class _CrossPromo extends ConsumerWidget {
   });
 
   final String app;
+
+  /// Пакет на Android: там ссылка ведёт в магазин, из которого установлены
+  /// Шахматы (общий помощник). У Apple — [url] из сборки.
+  final String package;
   final String source;
   final String url;
   final IconData icon;
@@ -773,7 +783,11 @@ class _CrossPromo extends ConsumerWidget {
       child: InkWell(
         onTap: () {
           ref.read(analyticsProvider).send(AnalyticsEvent('cross_promo_click', {'app': app, 'source': source}));
-          ref.read(externalLinksProvider).open(url);
+          if (defaultTargetPlatform == TargetPlatform.android) {
+            ref.read(storeLinksProvider).open(package);
+          } else {
+            ref.read(externalLinksProvider).open(url);
+          }
         },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
