@@ -117,7 +117,7 @@ class PuzzlesScreen extends ConsumerWidget {
     final puzzles = ref.watch(puzzlesProvider);
     return Scaffold(
       // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(placement: 'puzzles'),
       appBar: AppBar(title: Text(context.l10n.puzzlesTitle), leading: shellLeading(context)),
       body: puzzles.when(
         loading: () => const Center(child: CircularProgressIndicator()),

@@ -22,7 +22,7 @@ class StatsScreen extends ConsumerWidget {
     final winRate = p.played == 0 ? 0 : (100 * p.wins / p.played).round();
     return Scaffold(
       // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(placement: 'stats'),
       appBar: AppBar(title: Text(l10n.statsTitle), leading: shellLeading(context)),
       body: LayoutBuilder(
         builder: (context, box) {

@@ -134,7 +134,11 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     switch (state) {
       case AppLifecycleState.resumed:
         _startWatchdog();
-        _c?.appResumed();
+        final c = _c;
+        c?.appResumed();
+        if (!_duo && c != null && c.value.result == null) {
+          ref.read(adsCoordinatorProvider).onGameStarted();
+        }
       case AppLifecycleState.paused || AppLifecycleState.hidden:
         _watchdog?.cancel();
         _watchdog = null;
@@ -247,7 +251,6 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
       onFinished: _onFinished,
       autoConfirm: settings.autoConfirm,
     );
-    ref.read(adsCoordinatorProvider).onGameStarted();
     ref
         .read(analyticsProvider)
         .send(
@@ -270,6 +273,7 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
     c.allowTakeBack = !_tournament;
     _c = c;
     c.addListener(_onState);
+    if (!_duo && c.value.result == null) ref.read(adsCoordinatorProvider).onGameStarted();
     unawaited(c.start());
   }
 
@@ -1462,6 +1466,10 @@ class GameResultSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void choose(String action) {
+      if (ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context, action);
+    }
+
     final t = BoardThemeScope.of(context);
     final l = context.l10n;
     final title = resultTitle(context, result, won: won, duo: duo);
@@ -1519,11 +1527,11 @@ class GameResultSheet extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             FilledButton(
-              onPressed: () => Navigator.pop(context, 'again'),
+              onPressed: () => choose('again'),
               child: Text(tournament != null && !tournament!.finished ? l.gameNextGame : l.gameAnotherGame),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: () => Navigator.pop(context, 'menu'), child: Text(l.gameToMenu)),
+            OutlinedButton(onPressed: () => choose('menu'), child: Text(l.gameToMenu)),
           ],
         ),
       ),

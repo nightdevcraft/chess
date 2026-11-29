@@ -180,6 +180,8 @@ void main() {
       await expectLater(hs, throwsStateError);
       await expectLater(queued, throwsStateError);
       expect(e.isDead, isTrue);
+      await Future.wait([e.dispose(), e.dispose()]);
+      expect(ch.closeCalls, 1);
     });
 
     test('dispose во время ожидания readyok не оставляет висящих Future', () async {
@@ -199,6 +201,7 @@ final class _DeadChannel implements UciChannel {
   _DeadChannel(this._out);
 
   final StreamController<String> _out;
+  int closeCalls = 0;
 
   @override
   Stream<String> get output => _out.stream;
@@ -208,6 +211,7 @@ final class _DeadChannel implements UciChannel {
 
   @override
   Future<void> close() async {
+    closeCalls++;
     if (!_out.isClosed) await _out.close();
   }
 }

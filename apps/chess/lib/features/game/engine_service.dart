@@ -11,28 +11,59 @@ import 'package:stockfish_chess_engine/stockfish_chess_engine_state.dart';
 final class PluginChannel implements UciChannel {
   PluginChannel._(this._sf);
 
-  /// Запустить движок и дождаться готовности. Плагин допускает только
-  /// один экземпляр на процесс — поэтому движок один на всё приложение.
-  static Future<PluginChannel> start({Duration timeout = const Duration(seconds: 10)}) async {
-    final sf = Stockfish();
-    if (sf.state.value != StockfishState.ready) {
-      final ready = Completer<void>();
-      void listener() {
-        final s = sf.state.value;
-        if (s == StockfishState.ready && !ready.isCompleted) ready.complete();
-        if (s == StockfishState.error && !ready.isCompleted) {
-          ready.completeError(StateError('Stockfish не запустился'));
-        }
-      }
+  /// Плагин нельзя остановить посреди запуска: нативные изоляты могут
+  /// стартовать после dispose(). Дождёмся их перед следующей попыткой.
+  static Future<void>? _lateStartupCleanup;
 
-      sf.state.addListener(listener);
-      try {
-        await ready.future.timeout(timeout);
-      } finally {
-        sf.state.removeListener(listener);
+  /// Запустить единственный нативный экземпляр и дождаться готовности.
+  static Future<PluginChannel> start({Duration timeout = const Duration(seconds: 10)}) async {
+    final cleanup = _lateStartupCleanup;
+    if (cleanup != null) await cleanup.timeout(timeout);
+    final sf = Stockfish();
+    final ready = Completer<void>();
+    void listener() {
+      if (ready.isCompleted) return;
+      switch (sf.state.value) {
+        case StockfishState.ready:
+          ready.complete();
+        case StockfishState.error || StockfishState.disposed:
+          ready.completeError(StateError('Stockfish не запустился'));
+        case StockfishState.starting:
+          break;
       }
     }
-    return PluginChannel._(sf);
+
+    sf.state.addListener(listener);
+    listener();
+    try {
+      await ready.future.timeout(timeout);
+      sf.state.removeListener(listener);
+      return PluginChannel._(sf);
+    } on TimeoutException {
+      _lateStartupCleanup = _disposeAfterStartup(sf, ready.future, listener);
+      rethrow;
+    } catch (_) {
+      sf.state.removeListener(listener);
+      sf.dispose();
+      rethrow;
+    }
+  }
+
+  static Future<void> _disposeAfterStartup(Stockfish sf, Future<void> ready, VoidCallback listener) async {
+    try {
+      await ready;
+    } catch (_) {
+      // На ошибке запуска всё равно освобождаем singleton плагина.
+    } finally {
+      sf.state.removeListener(listener);
+      try {
+        sf.dispose();
+      } catch (error, stack) {
+        FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'chess/engine'));
+      } finally {
+        _lateStartupCleanup = null;
+      }
+    }
   }
 
   final Stockfish _sf;
@@ -54,14 +85,20 @@ final class PluginChannel implements UciChannel {
 /// завис или умер, бот ходит запасным ходом, а движок перезапускается —
 /// партия не встаёт, и «Мастер» не остаётся слабым до конца сессии.
 class EngineService {
-  EngineService({Future<UciChannel> Function()? channel, this.searchLimit = const Duration(seconds: 6)})
-    : _open = channel ?? PluginChannel.start;
+  EngineService({
+    Future<UciChannel> Function()? channel,
+    this.searchLimit = const Duration(seconds: 6),
+    this.handshakeLimit = const Duration(seconds: 10),
+  }) : _open = channel ?? PluginChannel.start;
 
   final Future<UciChannel> Function() _open;
 
   /// Сколько ждём ответа на поиск, прежде чем считать движок зависшим. Меньше
   /// тайм-аута контроллера: тот получает запасной ход отсюда, а не по своему.
   final Duration searchLimit;
+
+  /// Время ожидания UCI-рукопожатия после запуска нативного канала.
+  final Duration handshakeLimit;
 
   Future<ChessBot?>? _bot;
 
@@ -77,15 +114,27 @@ class EngineService {
 
   Future<ChessBot?> _ensure() => _bot ??= () async {
     await _closing;
+    UciChannel? channel;
+    UciEngine? engine;
     try {
-      final engine = UciEngine(await _open());
-      await engine.start().timeout(const Duration(seconds: 10));
+      channel = await _open();
+      engine = UciEngine(channel);
+      await engine.start().timeout(handshakeLimit);
       failed = false;
       return ChessBot(engine);
-    } catch (e, s) {
+    } catch (error, stack) {
+      try {
+        if (engine != null) {
+          await engine.dispose();
+        } else {
+          await channel?.close();
+        }
+      } catch (_) {
+        // Диагностика относится к исходному сбою запуска.
+      }
       failed = true;
       // Следующая попытка — с новой партии ([newGame]).
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s, library: 'chess/engine'));
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'chess/engine'));
       return null;
     }
   }();

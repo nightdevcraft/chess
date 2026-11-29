@@ -58,7 +58,7 @@ class TutorialScreen extends ConsumerWidget {
     final done = ref.watch(lessonsDoneProvider);
     return Scaffold(
       // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(placement: 'tutorial'),
       appBar: AppBar(title: Text(context.l10n.tutorialTitle), leading: shellLeading(context)),
       body: LayoutBuilder(
         builder: (context, box) {

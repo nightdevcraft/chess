@@ -8,6 +8,7 @@ import 'package:chess/app/orientation_policy.dart';
 import 'package:chess/app/splash.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/core/about/licenses.dart';
+import 'package:chess/core/ads/ads_coordinator.dart';
 import 'package:chess/core/analytics/analytics.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/notifications/local_notifications.dart';
@@ -36,6 +37,7 @@ void _report(Object e, StackTrace? s, String where) {
 Future<void> main() async {
   // Нативный кадр запуска уже на экране: отсюда считается порог экрана
   // запуска внутри Flutter (kSplashMinimum).
+  final launchedAt = DateTime.now();
   final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   // iOS и macOS: картинка для первого кадра Flutter декодируется, пока идёт
@@ -142,6 +144,7 @@ Future<void> main() async {
   );
   final container = _app = ProviderContainer(
     overrides: [
+      adSessionStartProvider.overrideWithValue(launchedAt),
       appConfigProvider.overrideWithValue(buildAppConfig()),
       kvStoreProvider.overrideWithValue(kv),
       themesProvider.overrideWithValue(themes),

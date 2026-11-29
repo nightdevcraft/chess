@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chess/core/ads/ad_service.dart';
+import 'package:chess/core/ads/ad_telemetry.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -8,28 +9,39 @@ import 'package:yandex_mobileads/mobile_ads.dart';
 
 /// Реклама РСЯ. SDK поднимается при первой надобности, а не на старте.
 final class YandexAdService implements AdService {
-  YandexAdService({required this.units, this.rewardedOnly = false});
+  YandexAdService({
+    required this.units,
+    this.rewardedOnly = false,
+    this.telemetry = ignoreAdTelemetry,
+  });
 
   /// Только ролики за награду: межстраничная не грузится и не показывается
   /// (дев-сборки).
   final bool rewardedOnly;
 
   final AdUnits units;
+  final AdTelemetry telemetry;
 
   Future<void>? _init;
-  InterstitialAdLoader? _interstitialLoader;
   InterstitialAd? _interstitial;
   Future<void>? _interstitialLoading;
   bool _showing = false;
+  bool _disposed = false;
 
   /// Сервис создаётся только там, где реклама есть ([AppConfig.adsEnabled]):
   /// на macOS и в сборках без рекламы на его месте [NoAdService].
   @override
-  bool get isAvailable => true;
+  bool get isAvailable => !_disposed;
 
-  /// Упавшая инициализация не отключает рекламу до перезапуска. Вопрос ATT
-  /// задаёт [AdsCoordinator] — ровно перед первым показом, а не при загрузке.
-  Future<void> _ensureInit() => _init ??= YandexAds.initialize().timeout(_loadTimeout).catchError((Object e) {
+  @override
+  bool get isInterstitialReady =>
+      !_disposed && !_showing && _interstitial != null;
+
+  /// Все форматы ждут один запуск SDK. Локальный таймаут оставляет SDK
+  /// возможность завершить инициализацию к следующему запросу.
+  Future<void> ensureInitialized() => _init ??= YandexAds.initialize()
+      .timeout(_loadTimeout)
+      .catchError((Object e) {
         _init = null;
         throw e;
       });
@@ -50,140 +62,240 @@ final class YandexAdService implements AdService {
   /// наше приложение не в состоянии `resumed`, и это время не считается.
   /// Если же на экране снова приложение, а события о закрытии так и нет,
   /// реклама уже не видна — ждём [_staleGrace] и идём дальше.
-  static Future<void> _awaitClose(Future<void> closed) async {
-    final done = Completer<void>();
-    void finish() {
-      if (!done.isCompleted) done.complete();
+  static Future<bool> _awaitClose(
+    Future<void> closed,
+    bool Function() shown,
+  ) async {
+    final done = Completer<bool>();
+    void finish(bool fromCallback) {
+      if (!done.isCompleted) done.complete(fromCallback);
     }
 
+    final android = defaultTargetPlatform == TargetPlatform.android;
     Timer? stale;
     void arm() {
       stale?.cancel();
-      stale = null;
-      // На iOS реклама — экран поверх нашего, и приложение остаётся resumed:
-      // там ждём только событий SDK.
-      if (defaultTargetPlatform == TargetPlatform.android &&
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        stale = Timer(_staleGrace, finish);
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        stale = Timer(_staleGrace, () {
+          // На iOS видимая реклама не меняет lifecycle.
+          if (android || !shown()) finish(false);
+        });
       }
     }
 
     final lifecycle = AppLifecycleListener(onStateChange: (_) => arm());
     arm();
-    unawaited(closed.then<void>((_) => finish(), onError: (Object _, StackTrace _) => finish()));
+    unawaited(closed.then((_) => finish(true)));
     try {
-      await done.future;
+      return await done.future;
     } finally {
       stale?.cancel();
       lifecycle.dispose();
     }
   }
 
-  static void _complete(Completer<void> c) {
-    if (!c.isCompleted) c.complete();
-  }
-
-  static Future<void> _destroy(Future<void> Function()? destroy) async {
+  Future<void> _destroy(Future<void> Function()? destroy, String format) async {
     try {
       await destroy?.call();
-    } catch (_) {}
+    } catch (error) {
+      telemetry(format, 'cleanup_failed', reason: adErrorReason(error));
+    }
+  }
+
+  /// SDK оставляет запрос активным после Future.timeout. У каждого запроса
+  /// свой загрузчик, который освобождается при любом исходе.
+  Future<T> _load<T>({
+    required Future<T> Function() request,
+    required Duration timeout,
+    required void Function() destroyLoader,
+    required Future<void> Function(T) destroyAd,
+    required String format,
+  }) async {
+    var expired = false;
+    try {
+      final loading = request().then((ad) async {
+        if (expired) await _destroy(() => destroyAd(ad), format);
+        return ad;
+      });
+      return await loading.timeout(
+        timeout,
+        onTimeout: () {
+          expired = true;
+          throw TimeoutException('Yandex Mobile Ads load', timeout);
+        },
+      );
+    } finally {
+      destroyLoader();
+    }
   }
 
   @override
   void preloadInterstitial() {
-    if (rewardedOnly) return;
-    if (_interstitial != null) return;
+    if (_disposed || rewardedOnly || _interstitial != null) return;
     _interstitialLoading ??= _loadInterstitial().whenComplete(() {
       _interstitialLoading = null;
     });
   }
 
   Future<void> _loadInterstitial() async {
+    const format = 'interstitial';
+    telemetry(format, 'load_request');
     try {
-      await _ensureInit();
-      final loader = _interstitialLoader ??= InterstitialAdLoader();
-      _interstitial = await loader
-          .loadAd(adRequest: AdRequest(adUnitId: units.interstitial))
-          .timeout(const Duration(seconds: 20));
-    } catch (_) {
-      _interstitial = null;
+      await ensureInitialized();
+      if (_disposed) return;
+      final loader = InterstitialAdLoader();
+      final ad = await _load<InterstitialAd>(
+        request: () =>
+            loader.loadAd(adRequest: AdRequest(adUnitId: units.interstitial)),
+        timeout: const Duration(seconds: 20),
+        destroyLoader: loader.destroy,
+        destroyAd: (ad) => ad.destroy(),
+        format: format,
+      );
+      if (_disposed) {
+        await _destroy(ad.destroy, format);
+        return;
+      }
+      _interstitial = ad;
+      telemetry(format, 'loaded');
+    } catch (error) {
+      telemetry(format, 'load_failed', reason: adErrorReason(error));
     }
   }
 
   @override
   Future<bool> showInterstitial() async {
-    if (rewardedOnly) return false;
+    const format = 'interstitial';
     final ad = _interstitial;
-    if (ad == null || _showing) {
-      preloadInterstitial();
+    if (!isInterstitialReady || ad == null) {
+      telemetry(format, 'skip', reason: _showing ? 'busy' : 'not_ready');
       return false;
     }
     _interstitial = null;
     _showing = true;
-    var shown = false;
-    // Закрытие и неудачный показ ловим своими колбэками, подписанными до
-    // show(): ожидание из SDK подписывается позже и могло пропустить быстрый
-    // onAdFailedToShow (протухшая реклама) — тогда экран «висел» до таймаута.
-    final closed = Completer<void>();
+    final events = _FullscreenEvents(
+      (stage, {reason}) => telemetry(format, stage, reason: reason),
+    );
     try {
       await ad.setAdEventListener(
         eventListener: InterstitialAdEventListener(
-          onAdShown: () => shown = true,
-          onAdDismissed: () => _complete(closed),
-          onAdFailedToShow: (_) => _complete(closed),
+          onAdShown: events.onShown,
+          onAdDismissed: () => events.close('dismissed'),
+          onAdFailedToShow: (error) =>
+              events.close('show_failed', reason: adErrorReason(error)),
+          onAdImpression: (_) => events.onImpression(),
         ),
       );
+      telemetry(format, 'show_request');
       await ad.show();
-      await _awaitClose(closed.future);
-      return shown;
-    } catch (_) {
-      return false;
+      if (!await _awaitClose(events.closed.future, () => events.shown)) {
+        events.close('show_timeout');
+      }
+    } catch (error) {
+      events.close('show_failed', reason: adErrorReason(error));
     } finally {
+      await _destroy(ad.destroy, format);
       _showing = false;
-      await _destroy(ad.destroy);
-      preloadInterstitial();
     }
+    return events.shown;
   }
 
   @override
-  Future<RewardOutcome> showRewarded() async {
-    if (_showing) return RewardOutcome.failed;
-    // Занято сразу: второе нажатие, пока грузится первый ролик, не
-    // запустит второй.
+  Future<RewardOutcome> showRewarded(String placement) async {
+    const format = 'rewarded';
+    void record(String stage, {String? reason}) =>
+        telemetry(format, stage, placement: placement, reason: reason);
+    if (_disposed || _showing) {
+      record('skip', reason: _showing ? 'busy' : 'unavailable');
+      return RewardOutcome.failed;
+    }
     _showing = true;
     RewardedAd? ad;
-    // Вне try: награда, пришедшая до сбоя, не теряется.
-    var rewarded = false;
-    var failedToShow = false;
-    final closed = Completer<void>();
+    final events = _FullscreenEvents(record);
     try {
-      await _ensureInit();
-      ad = await RewardedAdLoader().loadAd(adRequest: AdRequest(adUnitId: units.rewarded)).timeout(_loadTimeout);
+      record('load_request');
+      await ensureInitialized();
+      if (_disposed) return RewardOutcome.failed;
+      final loader = RewardedAdLoader();
+      ad = await _load<RewardedAd>(
+        request: () =>
+            loader.loadAd(adRequest: AdRequest(adUnitId: units.rewarded)),
+        timeout: _loadTimeout,
+        destroyLoader: loader.destroy,
+        destroyAd: (ad) => ad.destroy(),
+        format: format,
+      );
+      if (_disposed) return RewardOutcome.failed;
+      record('loaded');
       await ad.setAdEventListener(
         eventListener: RewardedAdEventListener(
-          onRewarded: (_) => rewarded = true,
-          onAdDismissed: () => _complete(closed),
-          onAdFailedToShow: (_) {
-            failedToShow = true;
-            _complete(closed);
-          },
+          onAdShown: events.onShown,
+          onRewarded: (_) => events.onRewarded(),
+          onAdDismissed: () => events.close('dismissed'),
+          onAdFailedToShow: (error) =>
+              events.close('show_failed', reason: adErrorReason(error)),
+          onAdImpression: (_) => events.onImpression(),
         ),
       );
+      record('show_request');
       await ad.show();
-      await _awaitClose(closed.future);
-      if (rewarded) return RewardOutcome.rewarded;
-      return failedToShow ? RewardOutcome.failed : RewardOutcome.dismissed;
-    } catch (_) {
-      return rewarded ? RewardOutcome.rewarded : RewardOutcome.failed;
+      if (!await _awaitClose(events.closed.future, () => events.shown)) {
+        events.close('show_timeout');
+      }
+    } catch (error) {
+      events.close(
+        ad == null ? 'load_failed' : 'show_failed',
+        reason: adErrorReason(error),
+      );
     } finally {
+      await _destroy(ad?.destroy, format);
       _showing = false;
-      await _destroy(ad?.destroy);
     }
+    if (events.rewarded) return RewardOutcome.rewarded;
+    return events.dismissed ? RewardOutcome.dismissed : RewardOutcome.failed;
   }
 
   @override
   Future<void> dispose() async {
-    await _interstitial?.destroy();
+    _disposed = true;
+    final ad = _interstitial;
     _interstitial = null;
+    await _destroy(ad?.destroy, 'interstitial');
+  }
+}
+
+final class _FullscreenEvents {
+  _FullscreenEvents(this.record);
+
+  final void Function(String stage, {String? reason}) record;
+  final closed = Completer<void>();
+  bool shown = false;
+  bool rewarded = false;
+  bool dismissed = false;
+  bool _impression = false;
+
+  void onShown() {
+    if (closed.isCompleted || shown) return;
+    shown = true;
+    record('shown');
+  }
+
+  void onRewarded() {
+    if (closed.isCompleted || rewarded) return;
+    rewarded = true;
+    record('rewarded');
+  }
+
+  void onImpression() {
+    if (closed.isCompleted || _impression) return;
+    _impression = true;
+    record('impression');
+  }
+
+  void close(String stage, {String? reason}) {
+    if (closed.isCompleted) return;
+    dismissed = stage == 'dismissed' || (stage == 'show_timeout' && shown);
+    closed.complete();
+    record(stage, reason: reason);
   }
 }

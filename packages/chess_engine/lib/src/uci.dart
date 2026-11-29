@@ -113,6 +113,7 @@ final class UciEngine {
   Completer<void>? _readyOk;
   _Search? _search;
   bool _disposed = false;
+  Future<void>? _disposing;
 
   /// `id name` из ответа движка.
   String? name;
@@ -168,10 +169,11 @@ final class UciEngine {
     if (_search != null) _send('stop');
   }
 
-  Future<void> dispose() async {
-    if (_disposed) return;
+  Future<void> dispose() => _disposing ??= _dispose();
+
+  Future<void> _dispose() async {
     try {
-      _send('quit');
+      if (!_disposed) _send('quit');
     } catch (_) {
       // Канал уже мёртв — закрываем как есть.
     }

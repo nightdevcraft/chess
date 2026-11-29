@@ -32,6 +32,15 @@ void main() {
     expect(p.canShow(betweenGames: true), isTrue);
   });
 
+  test('порог запуска не зависит от времени создания политики', () {
+    final launchedAt = now;
+    now = now.add(const Duration(minutes: 6));
+    final p = InterstitialPolicy(rules: const InterstitialRules(), clock: clock, sessionStart: launchedAt)
+      ..onGameFinished()
+      ..onGameFinished();
+    expect(p.canShow(betweenGames: true), isTrue);
+  });
+
   test('не чаще раза в 3.5 минуты', () {
     final p = policy(const InterstitialRules(
       firstAfterLaunch: Duration.zero,

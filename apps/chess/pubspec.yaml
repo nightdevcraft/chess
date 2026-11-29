@@ -26,8 +26,13 @@ dependencies:
 
   # SDK рекламы и метрики попадают в каждую сборку, а поднимаются только там,
   # где включены (см. AppEnv).
-  yandex_mobileads: ^8.6.0
-  appmetrica_plugin: ^4.1.0
+  yandex_mobileads: ^8.7.0
+  # Официальный AppMetrica Flutter 5.0.0 ещё не опубликован на pub.dev.
+  # Его нативный AppMetrica 7.x нужен Yandex Mobile Ads 8.7 на iOS.
+  appmetrica_plugin:
+    git:
+      url: https://github.com/appmetrica/appmetrica-flutter-plugin.git
+      ref: b9760c250c48df9b9f7f3791e73b10cd1316707d
   # Стикеры: отправить картинку из коллекции в Telegram и куда угодно.
   share_plus: ^13.3.0
   # Локальные напоминания: без сервера, по расписанию на устройстве.
