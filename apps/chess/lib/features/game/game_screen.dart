@@ -32,6 +32,7 @@ import 'package:chess/features/game/match_state.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/game/rate_prompt.dart';
 import 'package:chess/features/game/side_draw.dart';
+import 'package:chess/features/menu/pack_offer.dart';
 import 'package:chess/features/progress/progress.dart';
 import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/sticker_image.dart';
@@ -488,9 +489,11 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
       ),
     );
     if (!mounted) return;
+    var askedForReview = false;
     if (_duo) {
       // Вдвоём — ни просьбы об оценке, ни рекламы между партиями.
     } else if (won && ref.read(ratePromptPolicyProvider).shouldAsk()) {
+      askedForReview = true;
       await askRate(ref);
       if (!mounted) return;
     } else {
@@ -506,13 +509,23 @@ class _GameScreenState extends ConsumerState<GameScreen> with WidgetsBindingObse
         duo: _duo,
       );
       if (!await confirmAbandon(context, ref, next) || !mounted) {
-        if (mounted) await navOf(context).pop();
+        if (mounted) await _popAfterResult(askedForReview);
         return;
       }
       await navOf(context).replace(GameRoute(next));
     } else {
-      await navOf(context).pop();
+      await _popAfterResult(askedForReview);
     }
+  }
+
+  Future<void> _popAfterResult(bool askedForReview) async {
+    if (askedForReview && !isWideShell(context)) {
+      final entries = AppNav.maybeOf(context)?.state.active.entries;
+      if (entries != null && entries.length >= 2 && entries[entries.length - 2].route is HomeRoute) {
+        ref.read(packOfferPolicyProvider).deferOnReviewReturn();
+      }
+    }
+    await navOf(context).pop();
   }
 
   /// Меню партии. Вдвоём на планшете у каждого игрока своё меню: [side] —

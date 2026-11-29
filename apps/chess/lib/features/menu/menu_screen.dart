@@ -1,4 +1,4 @@
-import 'package:adaptive_nav/adaptive_nav.dart' show PaneToolbar, PaneToolbarItem;
+import 'package:adaptive_nav/adaptive_nav.dart' show AdaptiveRouterDelegate, PaneToolbar, PaneToolbarItem;
 import 'package:chess/app/backdrop.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
@@ -20,6 +20,7 @@ import 'package:chess/features/progress/progress.dart';
 import 'package:chess/features/progress/progress_provider.dart';
 import 'package:chess/features/progress/sticker_image.dart';
 import 'package:chess/features/progress/styles_catalog.dart';
+import 'package:chess/features/progress/styles_screen.dart';
 import 'package:chess/features/settings/game_settings.dart';
 import 'package:chess/features/tutorial/lessons.dart';
 import 'package:chess/l10n/l10n.dart';
@@ -59,16 +60,63 @@ class MenuScreen extends ConsumerStatefulWidget {
 }
 
 class _MenuScreenState extends ConsumerState<MenuScreen> {
+  AdaptiveRouterDelegate<AppRoute>? _nav;
+  bool _atHome = false;
+  bool _pendingPrompt = false;
+  bool _promptScheduled = false;
+
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showHomePrompt());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nav = AppNav.maybeOf(context);
+    if (_nav != nav) {
+      _nav?.removeListener(_onNavigation);
+      _nav = nav;
+      _nav?.addListener(_onNavigation);
+    }
+    // Modal routes don't change the delegate's stack. Recheck a pending
+    // prompt when this route regains focus.
+    _onNavigation();
   }
 
+  @override
+  void dispose() {
+    _nav?.removeListener(_onNavigation);
+    super.dispose();
+  }
+
+  void _onNavigation() {
+    final current = ModalRoute.isCurrentOf(context) == true;
+    final navState = _nav?.state;
+    final atHome = navState == null
+        ? current
+        : navState.activeBranch == AppBranch.play && navState.active.top.route is HomeRoute;
+    if (_atHome != atHome) {
+      _atHome = atHome;
+      _pendingPrompt = atHome;
+    }
+    if (!_pendingPrompt || !current || _promptScheduled) return;
+    _promptScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _promptScheduled = false;
+      if (mounted) _showHomePrompt();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  bool get _menuIsCurrent =>
+      _atHome && ModalRoute.of(context)?.isCurrent == true &&
+      (_nav == null || !Navigator.of(context, rootNavigator: true).canPop());
+
   Future<void> _showHomePrompt() async {
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    if (await maybeShowDaily(context, ref) || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    if (await maybeShowPackOffer(context, ref) && mounted) _section(AppBranch.styles);
+    if (!_pendingPrompt || !_menuIsCurrent) return;
+    _pendingPrompt = false;
+    if (ref.read(packOfferPolicyProvider).takeReviewDeferral()) return;
+    if (await maybeShowDaily(context, ref) || !mounted || !_menuIsCurrent) return;
+    if (await maybeShowPackOffer(context, ref) && mounted && _menuIsCurrent) {
+      ref.read(packTabRequestProvider.notifier).openPacks();
+      _section(AppBranch.styles);
+    }
   }
 
   Future<void> _game(MatchStart start) async {

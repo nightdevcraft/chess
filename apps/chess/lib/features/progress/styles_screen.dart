@@ -31,6 +31,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Each explicit request returns the collection to its first tab, including
+/// when the shell has kept the collection screen mounted in another branch.
+final packTabRequestProvider = NotifierProvider<PackTabRequest, int>(PackTabRequest.new);
+
+class PackTabRequest extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void openPacks() => state++;
+}
+
 /// Коллекция: доски, кубики, след хода и эффект победы. Закрытые предметы
 /// показывают условие и прогресс к нему — видно, что осталось сделать.
 class StylesScreen extends ConsumerWidget {
@@ -64,6 +75,7 @@ class StylesScreen extends ConsumerWidget {
       CollectionKind.sticker => l.collectionTabStickers,
     };
     return DefaultTabController(
+      key: ValueKey(ref.watch(packTabRequestProvider)),
       length: _tabs.length,
       child: Scaffold(
         appBar: AppBar(

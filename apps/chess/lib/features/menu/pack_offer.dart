@@ -28,6 +28,17 @@ final class PackOfferPolicy {
   static const _lastShown = 'packOffer.lastShown';
   bool _entered = false;
 
+  bool _reviewOnReturn = false;
+
+  // Системное окно оценки не сообщает, когда игрок его закрыл.
+  void deferOnReviewReturn() => _reviewOnReturn = true;
+
+  bool takeReviewDeferral() {
+    final deferred = _reviewOnReturn;
+    _reviewOnReturn = false;
+    return deferred;
+  }
+
   bool shouldShow({required int completedGames, required bool hasLockedPacks}) {
     if (_entered) return false;
     if (completedGames < 2 || !hasLockedPacks) return false;
