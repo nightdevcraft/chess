@@ -116,11 +116,11 @@ class PuzzlesScreen extends ConsumerWidget {
     final t = BoardThemeScope.of(context);
     final solved = ref.watch(progressProvider.select((p) => p.puzzlesSolved));
     final puzzles = ref.watch(puzzlesProvider);
-    return Scaffold(
-      // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(placement: 'puzzles'),
+    return AdBannerScaffold(
+      placement: 'puzzles',
+      bottomInset: DuoLayout.scrollEnd(context, 0),
       appBar: AppBar(title: Text(context.l10n.puzzlesTitle), leading: shellLeading(context)),
-      body: puzzles.when(
+      body: (scrollEnd) => puzzles.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const SizedBox.shrink(),
         data: (list) {
@@ -145,7 +145,7 @@ class PuzzlesScreen extends ConsumerWidget {
           }
           final wide = MediaQuery.sizeOf(context).width >= 760;
           return GridView.builder(
-            padding: wide ? EdgeInsets.fromLTRB(28, 8, 28, DuoLayout.scrollEnd(context, 24)) : EdgeInsets.fromLTRB(16, 8, 16, DuoLayout.scrollEnd(context, 24)),
+            padding: wide ? EdgeInsets.fromLTRB(28, 8, 28, scrollEnd) : EdgeInsets.fromLTRB(16, 8, 16, scrollEnd),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 76,
               mainAxisSpacing: 10,

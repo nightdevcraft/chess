@@ -91,12 +91,32 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const MaterialApp(
+          child: MaterialApp(
             home: Center(
-              child: SizedBox(width: 250, child: AdBanner(placement: 'stats')),
+              child: SizedBox(
+                width: 250,
+                child: AdBannerScaffold(
+                  placement: 'stats',
+                  appBar: null,
+                  bottomInset: 34,
+                  body: (scrollEnd) => ListView(
+                    padding: EdgeInsets.only(bottom: scrollEnd),
+                    children: const [SizedBox(height: 1000)],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
+      );
+      final list = find.byType(ListView);
+      final scroll = find.byType(Scrollable);
+      final initialBottom = tester.getBottomRight(scroll).dy;
+      final position = tester.state<ScrollableState>(scroll).position;
+      position.jumpTo(100);
+      expect(
+        tester.widget<ListView>(list).padding,
+        const EdgeInsets.only(bottom: 58),
       );
       expect(initCount, 0);
 
@@ -115,12 +135,26 @@ void main() {
       expect(find.byType(AdWidget), findsOneWidget);
       expect(initCount, 1);
       expect(bannerWidth, 250);
+      expect(
+        tester.widget<ListView>(list).padding,
+        const EdgeInsets.only(bottom: 24),
+      );
+      final ad = find.byType(AdWidget);
+      expect(tester.getBottomRight(scroll).dy, tester.getTopLeft(ad).dy);
+      expect(tester.getBottomRight(ad).dy, initialBottom - 34);
+      expect(tester.state<ScrollableState>(scroll).position.pixels, 100);
       expect(stages, containsAllInOrder(['loaded/stats', 'impression/stats']));
 
       config.enable(false);
       await tester.pumpAndSettle();
       expect(find.byType(AdWidget, skipOffstage: false), findsNothing);
       expect(destroyed, 1);
+      expect(tester.getBottomRight(scroll).dy, initialBottom);
+      expect(
+        tester.widget<ListView>(list).padding,
+        const EdgeInsets.only(bottom: 58),
+      );
+      expect(tester.state<ScrollableState>(scroll).position.pixels, 100);
       await tester.pumpWidget(const SizedBox());
       await service.dispose();
     },

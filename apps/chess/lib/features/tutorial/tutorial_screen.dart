@@ -57,11 +57,11 @@ class TutorialScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = BoardThemeScope.of(context);
     final done = ref.watch(lessonsDoneProvider);
-    return Scaffold(
-      // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(placement: 'tutorial'),
+    return AdBannerScaffold(
+      placement: 'tutorial',
+      bottomInset: DuoLayout.scrollEnd(context, 0),
       appBar: AppBar(title: Text(context.l10n.tutorialTitle), leading: shellLeading(context)),
-      body: LayoutBuilder(
+      body: (scrollEnd) => LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 760;
           final cards = [
@@ -111,7 +111,7 @@ class TutorialScreen extends ConsumerWidget {
           ];
           if (!wide) {
             return ListView(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, DuoLayout.scrollEnd(context, 24)),
+              padding: EdgeInsets.fromLTRB(16, 4, 16, scrollEnd),
               children: [
                 for (final c in cards) ...[c, const SizedBox(height: 10)],
                 const SizedBox(height: 8),
@@ -121,7 +121,7 @@ class TutorialScreen extends ConsumerWidget {
           }
           // Планшет и десктоп: уроки сеткой, практика — отдельной строкой.
           return ListView(
-            padding: EdgeInsets.fromLTRB(28, 8, 28, DuoLayout.scrollEnd(context, 24)),
+            padding: EdgeInsets.fromLTRB(28, 8, 28, scrollEnd),
             children: [
               GridView.count(
                 crossAxisCount: box.maxWidth >= 1100 ? 3 : 2,

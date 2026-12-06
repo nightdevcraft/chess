@@ -21,11 +21,11 @@ class StatsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final p = ref.watch(progressProvider);
     final winRate = p.played == 0 ? 0 : (100 * p.wins / p.played).round();
-    return Scaffold(
-      // Баннер только на списках, где не играют.
-      bottomNavigationBar: const AdBanner(placement: 'stats'),
+    return AdBannerScaffold(
+      placement: 'stats',
+      bottomInset: DuoLayout.scrollEnd(context, 0),
       appBar: AppBar(title: Text(l10n.statsTitle), leading: shellLeading(context)),
-      body: LayoutBuilder(
+      body: (scrollEnd) => LayoutBuilder(
         builder: (context, box) {
           final summary = <Widget>[
             Row(
@@ -71,11 +71,11 @@ class StatsScreen extends ConsumerWidget {
             for (final a in kAchievements) _AchievementRow(achievement: a, earned: p.achievements.contains(a.id)),
           ];
           if (box.maxWidth < 900) {
-            return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [...summary, ...achievements]);
+            return ListView(padding: EdgeInsets.fromLTRB(16, 0, 16, scrollEnd), children: [...summary, ...achievements]);
           }
           // Планшет и десктоп: цифры слева, достижения справа.
           return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(28, 0, 28, DuoLayout.scrollEnd(context, 24)),
+            padding: EdgeInsets.fromLTRB(28, 0, 28, scrollEnd),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

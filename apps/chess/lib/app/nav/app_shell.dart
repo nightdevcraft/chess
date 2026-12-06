@@ -102,7 +102,11 @@ AdaptiveShellConfig<AppRoute> buildShellConfig({SectionHub? hub}) {
 /// ([Backdrop]) — он должен заходить под колонку, — а безопасную зону экран
 /// берёт сам, внутри фона.
 Widget buildRoutePage(AppRoute route) => switch (route) {
-      GameRoute() => DuoPage(game: true, child: _page(route)),
+      GameRoute() => DuoPage(keepBottomPadding: true, child: _page(route)),
+      LessonRoute() || PuzzleRoute() => DuoPage(
+          keepBottomPadding: true,
+          child: SafeArea(top: false, bottom: false, child: _page(route)),
+        ),
       HomeRoute() => DuoPage(child: _page(route)),
       _ => DuoPage(child: SafeArea(top: false, bottom: false, child: _page(route))),
     };
@@ -120,10 +124,10 @@ Widget buildRoutePage(AppRoute route) => switch (route) {
 /// * Нажатие на строку статуса прокручивает список страницы наверх
 ///   ([DuoStatusBarTap]).
 class DuoPage extends StatelessWidget {
-  const DuoPage({super.key, required this.child, this.game = false});
+  const DuoPage({super.key, required this.child, this.keepBottomPadding = false});
 
   final Widget child;
-  final bool game;
+  final bool keepBottomPadding;
 
   /// Обёртки одни и те же в любой позе и на любом устройстве — меняются
   /// только их значения. Иначе при повороте внутреннего экрана Duo (резерв
@@ -142,7 +146,7 @@ class DuoPage extends StatelessWidget {
             )
           : theme,
       child: MediaQuery(
-        data: duo.duo && !game ? mq.removePadding(removeBottom: true) : mq,
+        data: duo.duo && !keepBottomPadding ? mq.removePadding(removeBottom: true) : mq,
         child: DuoStatusBarTap(child: child),
       ),
     );
