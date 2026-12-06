@@ -97,8 +97,8 @@ String releaseProblemTitle(TargetPlatform platform) => 'Сборка собра�
 
 /// Версия приложения и номер сборки; держать в согласии с `version:` в
 /// `pubspec.yaml`. Обе части сверяет `test/app_env_test.dart`.
-const String kAppVersion = '1.0.1';
-const int kAppBuild = 2;
+const String kAppVersion = '1.0.2';
+const int kAppBuild = 3;
 
 /// Адрес боевого удалённого конфига. Используется, когда в сборке адрес
 /// не задан через `--dart-define` или оставлен пустым.

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:chess/app/nav/app_nav.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_service.dart';
@@ -169,7 +170,7 @@ class _Grid extends ConsumerWidget {
     final items = visibleItems(kind, ref.watch(ownedItemsProvider));
     final wide = MediaQuery.sizeOf(context).width >= 760;
     return GridView.builder(
-      padding: wide ? const EdgeInsets.fromLTRB(28, 16, 28, 24) : const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: wide ? EdgeInsets.fromLTRB(28, 16, 28, DuoLayout.scrollEnd(context, 24)) : EdgeInsets.fromLTRB(16, 14, 16, DuoLayout.scrollEnd(context, 24)),
       // Телефон — две колонки, планшет и десктоп — сколько поместится.
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 240,
@@ -544,7 +545,7 @@ class _StickerGrid extends ConsumerWidget {
           ),
         ),
         SliverPadding(
-          padding: wide ? const EdgeInsets.fromLTRB(28, 14, 28, 24) : const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: wide ? EdgeInsets.fromLTRB(28, 14, 28, DuoLayout.scrollEnd(context, 24)) : EdgeInsets.fromLTRB(16, 12, 16, DuoLayout.scrollEnd(context, 24)),
           sliver: SliverGrid.builder(
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               // Телефон — три в ряд: стикеры узнаются и мелкими.

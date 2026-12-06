@@ -1,4 +1,5 @@
 import 'package:chess/app/nav/app_nav.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -116,7 +117,7 @@ class RulesScreen extends StatelessWidget {
             ReadableWidth(
               maxWidth: 760,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                padding: EdgeInsets.fromLTRB(20, 16, 20, DuoLayout.scrollEnd(context, 32)),
                 children: [
                   for (final (title, text) in _sections) ...[
                     Text(title.of(context), style: display(17, color: t.text)),
@@ -227,7 +228,7 @@ class _GlossaryState extends State<_Glossary> {
                     child: Text(l.rulesNothingFound, style: body(15, color: t.textMuted)),
                   )
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                    padding: EdgeInsets.fromLTRB(20, 4, 20, DuoLayout.scrollEnd(context, 32)),
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     children: children,
                   ),

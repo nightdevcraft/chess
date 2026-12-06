@@ -1,5 +1,6 @@
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/features/board/board_theme.dart';
@@ -32,7 +33,7 @@ class TournamentScreen extends ConsumerWidget {
       body: ReadableWidth(
         maxWidth: 640,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, DuoLayout.scrollEnd(context, 24)),
           children: [
             Text(l.tournamentAbout, style: body(15, color: t.text)),
             const SizedBox(height: 6),

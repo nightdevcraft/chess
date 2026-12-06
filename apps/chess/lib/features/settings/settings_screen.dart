@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:chess/app/env.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/config/app_config.dart';
 import 'package:chess/core/notifications/local_notifications.dart';
@@ -234,7 +235,7 @@ class SettingsScreen extends ConsumerWidget {
         builder: (context, box) {
           if (box.maxWidth < 760) {
             return ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: EdgeInsets.only(bottom: DuoLayout.scrollEnd(context, 24)),
               children: [
                 for (final (title, items) in groups) ...[SectionHeader(title), ...items],
               ],
@@ -251,7 +252,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           );
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+            padding: EdgeInsets.fromLTRB(28, 8, 28, DuoLayout.scrollEnd(context, 24)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -1,4 +1,5 @@
 import 'package:chess/app/nav/app_nav.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_banner.dart';
@@ -74,7 +75,7 @@ class StatsScreen extends ConsumerWidget {
           }
           // Планшет и десктоп: цифры слева, достижения справа.
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
+            padding: EdgeInsets.fromLTRB(28, 0, 28, DuoLayout.scrollEnd(context, 24)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

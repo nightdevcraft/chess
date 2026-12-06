@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_banner.dart';
@@ -144,7 +145,7 @@ class PuzzlesScreen extends ConsumerWidget {
           }
           final wide = MediaQuery.sizeOf(context).width >= 760;
           return GridView.builder(
-            padding: wide ? const EdgeInsets.fromLTRB(28, 8, 28, 24) : const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: wide ? EdgeInsets.fromLTRB(28, 8, 28, DuoLayout.scrollEnd(context, 24)) : EdgeInsets.fromLTRB(16, 8, 16, DuoLayout.scrollEnd(context, 24)),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 76,
               mainAxisSpacing: 10,

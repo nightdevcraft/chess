@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_banner.dart';
@@ -110,7 +111,7 @@ class TutorialScreen extends ConsumerWidget {
           ];
           if (!wide) {
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              padding: EdgeInsets.fromLTRB(16, 4, 16, DuoLayout.scrollEnd(context, 24)),
               children: [
                 for (final c in cards) ...[c, const SizedBox(height: 10)],
                 const SizedBox(height: 8),
@@ -120,7 +121,7 @@ class TutorialScreen extends ConsumerWidget {
           }
           // Планшет и десктоп: уроки сеткой, практика — отдельной строкой.
           return ListView(
-            padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+            padding: EdgeInsets.fromLTRB(28, 8, 28, DuoLayout.scrollEnd(context, 24)),
             children: [
               GridView.count(
                 crossAxisCount: box.maxWidth >= 1100 ? 3 : 2,

@@ -176,6 +176,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     return Scaffold(
       body: Backdrop(
         child: SafeArea(
+        bottom: false,
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 24, 20, DuoLayout.scrollEnd(context, 24)),
           children: [

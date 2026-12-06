@@ -1,6 +1,7 @@
 import 'package:chess/app/backdrop.dart';
 import 'package:chess/app/nav/app_nav.dart';
 import 'package:chess/app/nav/app_route.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/remote_config/app_update.dart';
@@ -77,11 +78,12 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
     return Scaffold(
       body: Backdrop(
         child: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, box) {
             final twoColumns = box.maxWidth >= 820;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(32, 28, 32, 24),
+              padding: EdgeInsets.fromLTRB(32, 28, 32, DuoLayout.scrollEnd(context, 24)),
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,

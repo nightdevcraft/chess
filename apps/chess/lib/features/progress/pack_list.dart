@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:chess/app/env.dart';
+import 'package:chess/app/nav/duo_frame.dart';
 import 'package:chess/app/theme.dart';
 import 'package:chess/app/widgets.dart';
 import 'package:chess/core/ads/ad_service.dart';
@@ -30,7 +31,7 @@ class PackList extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 760;
     return ListView(
-      padding: wide ? const EdgeInsets.fromLTRB(28, 16, 28, 24) : const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: wide ? EdgeInsets.fromLTRB(28, 16, 28, DuoLayout.scrollEnd(context, 24)) : EdgeInsets.fromLTRB(16, 14, 16, DuoLayout.scrollEnd(context, 24)),
       children: [
         for (final p in kPacks) ...[_PackCard(pack: p), const SizedBox(height: 14)],
         const _SoonCard(),

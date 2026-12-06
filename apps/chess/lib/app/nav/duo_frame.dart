@@ -56,7 +56,7 @@ final class DuoLayout {
   static double statusReserveOf(BuildContext context) => StatusRowScope.trailingReserveOf(context);
 
   /// Нижнее поле списка на странице раздела: своё [base] плюс полоса «домой».
-  static double scrollEnd(BuildContext context, double base) => base + of(context).homeInset;
+  static double scrollEnd(BuildContext context, double base) => base + math.max(of(context).homeInset, MediaQuery.paddingOf(context).bottom);
 
   @override
   bool operator ==(Object other) =>
