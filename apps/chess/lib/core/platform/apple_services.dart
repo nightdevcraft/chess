@@ -108,11 +108,10 @@ final class TrackingConsent {
     if (isSettled) return;
     while (!isSettled) {
       await _untilResumed();
-      await Future<void>.delayed(launchDelay);
-      if (!_isResumed) continue;
-
-      for (var attempt = 0; attempt < 3 && _isResumed; attempt++) {
-        if (attempt != 0) await Future<void>.delayed(launchDelay);
+      // UIKit может активировать окно позже Flutter. Две отложенные
+      // попытки дают сцене время без бесконечного опроса канала.
+      for (final factor in const [1, 1, 1, 2, 4]) {
+        await Future<void>.delayed(launchDelay * factor);
         if (!_isResumed) break;
         try {
           var status = await _apple.trackingStatus();
@@ -128,6 +127,7 @@ final class TrackingConsent {
         }
       }
 
+      if (!_isResumed) continue;
       await _until((s) => s != AppLifecycleState.resumed);
     }
   }

@@ -53,23 +53,48 @@ final class ChessApple: NSObject, FlutterPlugin {
     case .restricted: return "restricted"
     case .denied: return "denied"
     case .authorized: return "authorized"
-    @unknown default: return "denied"
+    @unknown default: return "notDetermined"
     }
   }
 
-  /// Системное окно ATT. Если ответ уже есть, система окна не показывает и
-  /// сразу возвращает статус.
+  private var trackingResults: [FlutterResult] = []
+
   private func requestTracking(result: @escaping FlutterResult) {
     guard #available(iOS 14, *) else {
       result("notRequired")
       return
     }
-    guard UIApplication.shared.applicationState == .active else {
-      result(Self.trackingStatus())
+    DispatchQueue.main.async {
+      self.requestTrackingWhenActive(result: result)
+    }
+  }
+
+  @available(iOS 14, *)
+  private func requestTrackingWhenActive(result: @escaping FlutterResult) {
+    if !trackingResults.isEmpty {
+      trackingResults.append(result)
       return
     }
+    let status = ATTrackingManager.trackingAuthorizationStatus
+    guard status == .notDetermined else {
+      result(Self.name(status))
+      return
+    }
+    let app = UIApplication.shared
+    guard app.applicationState == .active,
+          app.connectedScenes.contains(where: { $0.activationState == .foregroundActive })
+    else {
+      // Flutter возобновит попытку, когда активируется сцена.
+      result(Self.name(status))
+      return
+    }
+    trackingResults.append(result)
     ATTrackingManager.requestTrackingAuthorization { status in
-      DispatchQueue.main.async { result(Self.name(status)) }
+      DispatchQueue.main.async {
+        let results = self.trackingResults
+        self.trackingResults.removeAll()
+        results.forEach { $0(Self.name(status)) }
+      }
     }
   }
 
