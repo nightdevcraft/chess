@@ -1,7 +1,7 @@
 // Графика App Store из кадров приложения: HTML + Playwright (Chromium) в
 // точном размере, PNG без альфа-канала.
 //
-//   cd apps/chess/tool/store_art && npm ci && node render.mjs [slides|art|all]
+//   cd apps/chess/tool/store_art && npm ci && node render.mjs [slides|art|all|battle-preview]
 //
 // Обычно запускается из tool/make_screenshots.sh. Вход —
 // store/appstore/_frames/ (кадры и manifest.json из
@@ -221,6 +221,64 @@ function searchHtml(W, H, lang) {
     </div></body>`;
 }
 
+/// Предпросмотр отдельно от готовых материалов. Заголовок без текста,
+/// для поиска берём реальные доски из кадров взятия 09 и 10.
+function battlePreview(W, H, lang) {
+  const scale = W / 1600;
+  const h = H / scale;
+  const y = h * 0.44;
+  const image = (path, x, top, size, style = '') =>
+    `<img src="${url('assets/' + path + '.webp')}" style="position:absolute;left:${x-size/2}px;top:${top}px;width:${size}px;${style}">`;
+  const scenery = ['forum', 'forest'].map((id, i) =>
+    `<div style="position:absolute;inset:0;background:url('${url('assets/backdrops/' + id + '.webp')}') ${i ? 'right' : 'left'} center / 62% 100% no-repeat;
+    mask-image:linear-gradient(to right,${i ? 'transparent 40%,black 60%' : 'black 40%,transparent 60%'});"></div>`).join('');
+  const sparks = Array.from({length: 120}, (_, i) => {
+    const x = (i * 197) % 1600;
+    const r = 1 + i % 4;
+    const color = x < 800 ? '#ffcf77' : '#9dffc5';
+    return `<i style="position:absolute;left:${x}px;top:${(i*i*31+71)%h}px;width:${r}px;height:${r}px;border-radius:50%;background:${color};box-shadow:0 0 9px 2px ${color};opacity:${0.25 + i%6/10}"></i>`;
+  }).join('');
+  const backdrop = `${scenery}<div style="position:absolute;inset:0;background:linear-gradient(#05081399, transparent 37%,#080d1999 72%,#05070f 100%),linear-gradient(90deg,#50200755,#14060922 40%,#002b2755)"></div>`;
+  const board = `<div style="position:absolute;left:800px;top:${y+165}px;width:2600px;height:930px;
+    transform:translateX(-50%) perspective(1400px) rotateX(63deg);transform-origin:center top;
+    background:linear-gradient(90deg,#ff953354,#13182b00,#37e3c054),
+      repeating-conic-gradient(#796e62 0 25%,#292431 0 50%) center/310px 310px;
+    mask-image:linear-gradient(transparent,black 16%)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(transparent 62%,#070915 100%)"></div>`;
+  const character = (side, role, x, size, flip = false) => image('armies/' + side + '/' + role,
+    x, y + 230 - size, size, `transform:scaleX(${flip ? -1 : 1});filter:drop-shadow(0 13px 10px #000b) drop-shadow(0 0 6px #ffe2a855)`);
+  const clash = (x, color) => `<svg width="450" height="420" viewBox="0 0 450 420" style="position:absolute;left:${x-225}px;top:${y-180}px;filter:drop-shadow(0 0 7px ${color})">
+    <path d="M118 87 Q278 127 387 360 Q253 149 118 87" fill="#fffada"/>
+    <path d="M102 304 Q225 232 348 49 Q251 233 102 304" fill="${color}"/>
+    <path d="M250 115L257 182L305 161L264 194L320 204L261 205L272 252L247 211L180 245L233 200L186 177L240 186Z" fill="#fffadd"/>
+    ${Array.from({ length: 28 }, (_, i) => `<path transform="translate(250 195) rotate(${i * 137})" d="M0 ${32+i%6*12}l3 ${9+i%5*6} -5 5Z" fill="${color}"/>`).join('')}
+  </svg>`;
+  const hero = () => board + sparks +
+    character('romans','black_bishop', 505, 470, true) + character('romans','white_pawn', 245, 505) +
+    character('elves','black_bishop', 1360, 480) + character('elves','white_pawn', 1065, 490) +
+    image('armies/staunton/white_king', 800, y-305, 580, 'filter:drop-shadow(0 18px 14px #000b) drop-shadow(0 0 36px #ffcf80aa)') +
+    clash(346, '#ffb042') + clash(1175, '#aaffdc');
+  // Кадр 402 × 720, доска начинается в (8, 146), сторона 386.
+  const search = () => {
+    const ru = lang === 'ru';
+    const cards = ['09','10'].map((n,i) => {
+      const color = i ? '#9aebc4' : '#ffcb79';
+      const title = manifest.slides.find(s => s.n === (i ? '03' : '02'))[lang].slice(0,2).join(' ');
+      return `<div style="position:absolute;left:${i?851:109}px;top:270px;transform:rotate(${i?3:-3}deg)">
+        <div style="width:640px;height:640px;position:relative;overflow:hidden;border-radius:24px;box-shadow:0 22px 40px #0009;outline:3px solid ${color}aa">
+          <img src="${url('store/appstore/_frames/'+lang+'/iphone/'+n+'.png')}" style="position:absolute;width:${402 * 640 / 386}px;left:${-8 * 640 / 386}px;top:${-146 * 640 / 386}px">
+        </div></div>
+        <div style="position:absolute;left:${i?851:109}px;top:960px;width:640px;text-align:center;color:${color};font:800 43px Unbounded">${esc(title)}</div>`;
+    }).join('');
+    return `<div style="position:absolute;inset:0;background:linear-gradient(#04060de6, #06080d33 60%,#04060d)"></div>${sparks}
+      <div style="position:absolute;top:66px;width:100%;text-align:center;font:800 95px Unbounded;color:#fff4dc;text-shadow:0 6px 16px #0009">${ru?'Шахматы':'Chess'}</div>${cards}`;
+  };
+  return `<!doctype html><meta charset="utf-8"><style>${fontCss}</style><body style="width:100vw;height:100vh;background:#05070f">
+    <div style="width:1600px;height:${h}px;overflow:hidden;position:relative;transform-origin:top left;transform:scale(${scale})">
+      ${backdrop}${lang ? search() : hero()}
+    </div><script>document.fonts.ready.then(() => {window.__ready=true})</script></body>`;
+}
+
 // --- Запуск -----------------------------------------------------------------
 
 async function shoot(browser, html, W, H, file) {
@@ -242,6 +300,14 @@ async function shoot(browser, html, W, H, file) {
 const what = process.argv[2] ?? 'all';
 const browser = await chromium.launch();
 try {
+  if (what === 'battle-preview') {
+    for (const [w, h] of [[5244, 2950], [3840, 1646]]) {
+      await shoot(browser, battlePreview(w, h), w, h, join(out, 'preview/header_' + w + '.png'));
+    }
+    for (const lang of ['ru', 'en']) {
+      await shoot(browser, battlePreview(3840, 2560, lang), 3840, 2560, join(out, 'preview/search_' + lang + '.png'));
+    }
+  }
   if (what === 'all' || what === 'slides') {
     for (const device of manifest.devices) {
       for (const lang of ['ru', 'en']) {
