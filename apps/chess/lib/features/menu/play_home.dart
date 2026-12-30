@@ -14,6 +14,7 @@ import 'package:chess/features/game/abandon.dart';
 import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/menu/daily_reward.dart';
+import 'package:chess/features/menu/home_list.dart';
 import 'package:chess/features/menu/menu_screen.dart';
 import 'package:chess/features/menu/update_banner.dart';
 import 'package:chess/features/progress/progress_provider.dart';
@@ -69,7 +70,6 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
         _SavedCard(saved: saved, onContinue: () => _game(const ResumeMatch())),
       if (savedDuo != null)
         _SavedCard(saved: savedDuo, onContinue: () => _game(const ResumeMatch(duo: true))),
-      const _DailyCard(),
       Panel(
         padding: const EdgeInsets.all(18),
         child: TipOfDay(tip: tip),
@@ -82,7 +82,7 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
         child: LayoutBuilder(
           builder: (context, box) {
             final twoColumns = box.maxWidth >= 820;
-            return ListView(
+            return HomeList(
               padding: EdgeInsets.fromLTRB(32, 28, 32, DuoLayout.scrollEnd(context, 24)),
               children: [
                 Row(
@@ -116,6 +116,8 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            const _DailyCard(),
+                            const SizedBox(height: 16),
                             for (final w in side) ...[w, const SizedBox(height: 16)],
                           ],
                         ),
@@ -123,6 +125,8 @@ class _PlayHomeState extends ConsumerState<PlayHome> {
                     ],
                   )
                 else ...[
+                  const _DailyCard(),
+                  const SizedBox(height: 16),
                   newGame,
                   const SizedBox(height: 16),
                   for (final w in side) ...[w, const SizedBox(height: 16)],

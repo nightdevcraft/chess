@@ -13,6 +13,7 @@ import 'package:chess/features/game/abandon.dart';
 import 'package:chess/features/game/game_screen.dart';
 import 'package:chess/features/game/match_store.dart';
 import 'package:chess/features/menu/daily_reward.dart';
+import 'package:chess/features/menu/home_list.dart';
 import 'package:chess/features/menu/pack_offer.dart';
 import 'package:chess/features/menu/play_home.dart';
 import 'package:chess/features/menu/update_banner.dart';
@@ -177,7 +178,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       body: Backdrop(
         child: SafeArea(
         bottom: false,
-        child: ListView(
+        child: HomeList(
           padding: EdgeInsets.fromLTRB(20, 24, 20, DuoLayout.scrollEnd(context, 24)),
           children: [
             Row(
@@ -205,7 +206,23 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 ],
               ],
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
+            if (daily.available) ...[
+              Panel(
+                onTap: () => showDailyReward(context, ref),
+                child: Row(
+                  children: [
+                    Icon(Icons.card_giftcard_rounded, color: t.accentText),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(l.menuDailyWaiting(daily.day),
+                          style: body(ui.text, weight: 700, color: t.text)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
             if (firstRun) ...[
               Panel(
                 color: t.accentText.withValues(alpha: 0.14),
@@ -305,21 +322,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            if (daily.available)
-              Panel(
-                onTap: () => showDailyReward(context, ref),
-                child: Row(
-                  children: [
-                    Icon(Icons.card_giftcard_rounded, color: t.accentText),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(l.menuDailyWaiting(daily.day),
-                          style: body(ui.text, weight: 700, color: t.text)),
-                    ),
-                  ],
-                ),
-              ),
             const SizedBox(height: 16),
             TipOfDay(tip: tip, textSize: ui.text, labelSize: ui.small),
           ],
