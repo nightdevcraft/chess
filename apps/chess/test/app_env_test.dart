@@ -264,6 +264,9 @@ void main() {
       final c = buildAppConfig(platform: TargetPlatform.android);
       expect(c.build, kAppBuild);
       expect(c.appStoreId, kAppStoreId);
+      final apple = buildAppConfig(platform: TargetPlatform.iOS);
+      expect(apple.distribution.storePageUrl, 'https://apps.apple.com/app/id6831266823');
+      expect(apple.distribution.rateUrl, 'https://apps.apple.com/app/id6831266823?action=write-review');
     });
 
     test('macOS: ключ метрики не попадает в конфиг', () {

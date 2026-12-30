@@ -58,9 +58,8 @@ bool get secretUnlockGesture {
 @visibleForTesting
 bool? debugSecretUnlockOverride;
 
-/// App Store Connect → приложение → «Apple ID» (только цифры). Пока пусто,
-/// пункта «Оценить» на iOS и macOS нет, а в тексте стикера нет ссылки.
-const String kAppStoreId = '';
+/// Apple ID «Шахмат» для ссылки на приложение и его оценки.
+const String kAppStoreId = '6831266823';
 
 /// Нарды в App Store (`https://apps.apple.com/app/id…`). Пока пусто, в
 /// сборках Apple Нард нет ни в настройках, ни под стикером «Мат!».
@@ -98,7 +97,7 @@ String releaseProblemTitle(TargetPlatform platform) => 'Сборка собра�
 /// Версия приложения и номер сборки; держать в согласии с `version:` в
 /// `pubspec.yaml`. Обе части сверяет `test/app_env_test.dart`.
 const String kAppVersion = '1.0.2';
-const int kAppBuild = 3;
+const int kAppBuild = 4;
 
 /// Адрес боевого удалённого конфига. Используется, когда в сборке адрес
 /// не задан через `--dart-define` или оставлен пустым.

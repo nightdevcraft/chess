@@ -19,7 +19,7 @@
 |---|---|---|
 | После победы | Android | вместо окна «Нравится игра?» — сразу форма оценки RuStore (нет RuStore — страница игры); политика частоты прежняя |
 | После победы | iOS, Mac | системное окно оценки Apple |
-| Настройки | iOS | нет «Оценить» и «Нарды» (пока пусты `kAppStoreId`, `kNardyAppStoreUrl`); версия без секрета; в сборке `--allow-demo` — строка «Демо-ключи» |
+| Настройки | iOS | есть «Оценить», нет ссылки на «Нарды»; версия без секрета; в сборке `--allow-demo` — строка «Демо-ключи» |
 | Настройки | Mac | ещё нет «Анонимной статистики» и «Вибрации» |
 | Стикеры «Мат!» / «Спать пора» | iOS, Mac | без карточек Нард и Шумка, пока нет ссылок App Store |
 | Коллекция → Наборы | Mac | «Открыть бесплатно», роликов нет (как было) |
@@ -50,7 +50,7 @@ Flutter 3.47.1, Xcode 27.2 (финальный), JDK 25 Android Studio — хв�
 2. **Запись в App Store Connect**: New App → iOS, Primary Language Russian, bundle `ru.nightdevcraft.chess`, SKU `chess` → **Add Platform → macOS**; локализация English. Название — см. блокер 1.
 3. **Блоки РСЯ для iOS** — фильтры тематик без 18+ (рейтинг 4+). В `.vscode/defines/appstore.local.json` блоки уже вписаны и отличаются от андроидных — проверить, что это iOS-блоки.
 4. **Ключ AppMetrica для iOS** — отдельное приложение, не Android; `CHESS_METRICA_KEY` в `appstore.local.json` (сейчас задан и отличается от андроидного — проверить). `CHESS_AD_APP_OPEN` и `CHESS_APPSTORE_ID` там больше не читаются.
-5. **`apps/chess/lib/app/env.dart`**: `kAppStoreId` — Apple ID из Connect (только цифры; тогда появятся «Оценить в App Store» и ссылка в тексте стикера); `kNardyAppStoreUrl` — Нарды в App Store (тогда появятся Нарды в настройках и под «Мат!»). Шумок — `kShumokAppStoreUrl` в `lib/features/progress/styles_catalog.dart`.
+5. **`apps/chess/lib/app/env.dart`**: `kAppStoreId` — `6831266823` для оценки и ссылки в тексте стикера; `kNardyAppStoreUrl` — Нарды в App Store (тогда появятся Нарды в настройках и под «Мат!»). Шумок — `kShumokAppStoreUrl` в `lib/features/progress/styles_catalog.dart`.
 6. **Сертификаты**: Apple Development, Apple Distribution, Mac Installer Distribution (Xcode → Settings → Accounts → 58F7JEH7HS → Manage Certificates).
 7. **Политика**: опубликовать `docs/privacy/index.html` на `https://nightdevcraft.ru/chess/privacy` (она же Support URL).
 8. **Архивы**: из `apps/chess` — `tool/build_release.sh appstore && tool/archive_release.sh appstore`, `tool/build_release.sh mac && tool/archive_release.sh mac` (или задачи «📦 ipa», «📦 Mac»); результат — `releases/<версия+сборка>/` в корне. Из Xcode — только после `flutter build ios --release --config-only --dart-define-from-file=../../.vscode/defines/appstore.local.json`. Каждая загрузка — новый номер сборки в `pubspec.yaml`.
@@ -84,7 +84,7 @@ Flutter 3.47.1, Xcode 27.2 (финальный), JDK 25 Android Studio — хв�
 1. **Политика**: выложить `docs/privacy/index.html` на `https://nightdevcraft.ru/chess/privacy` **до отправки на ревью**; URL вписать в Connect → «Конфиденциальность приложения». После создания записи — вписать ссылку App Store в пункт «App Store» политики (пустой пункт не показывается).
 2. **Название** ≤ 30 символов (сейчас 32) — решить и поправить `docs/apple/store/appstore_ru.txt`.
 3. **App ID** — один, `ru.nightdevcraft.chess`, без capabilities, `RunnerTests` не регистрировать. **Запись Connect** — только iOS.
-4. **`kAppStoreId`** в `apps/chess/lib/app/env.dart` — после создания записи, до сборки.
+4. **`kAppStoreId`** в `apps/chess/lib/app/env.dart` совпадает с Apple ID записи `6831266823`.
 5. **Ключи**: `.vscode/defines/appstore.local.json` — `CHESS_DIST=appstore`, три блока РСЯ iOS (без 18+), ключ AppMetrica iOS, адрес конфига (может быть пуст).
 6. **Анкета приватности** (`docs/apple/store/privacy_answers.md`): шесть типов, «Для отслеживания: Да» у ID устройства и Рекламных данных → **«Опубликовать»** → в предпросмотре есть «Данные, используемые для отслеживания».
 7. **Права на контент**: «Да, содержит сторонний контент, и права есть».

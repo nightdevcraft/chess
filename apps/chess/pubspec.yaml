@@ -1,7 +1,7 @@
 name: chess
 description: Шахматы против компьютера и вдвоём. NightDevCraft.
 publish_to: none
-version: 1.0.2+3
+version: 1.0.2+4
 resolution: workspace
 
 environment:
