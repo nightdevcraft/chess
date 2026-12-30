@@ -14,6 +14,7 @@ import 'package:chess/core/storage/kv_store.dart';
 import 'package:chess/features/board/board_painter.dart';
 import 'package:chess/features/board/board_theme.dart';
 import 'package:chess/features/board/board_view.dart';
+import 'package:chess/features/board/fx_sprites.dart';
 import 'package:chess/features/board/piece_art.dart';
 import 'package:chess/features/content/tips.dart';
 import 'package:chess/features/events/seasonal_events.dart';
@@ -237,8 +238,7 @@ final class ShotSlide {
   final (String, String, String) en;
 }
 
-/// Подписи RuStore — дословно с `store/rustore_chess/NN_*.jpg`; английские —
-/// перевод.
+/// Слайды 01–08 по мотивам RuStore, 09 и 10 показывают взятия в двух армиях.
 const kShotSlides = [
   ShotSlide('01', 'night', ['01_hi'], ('Шахматы против', 'компьютера', 'Три уровня сложности.\nИграйте без интернета'),
       ('Chess against', 'the computer', 'Three difficulty levels.\nPlay without internet')),
@@ -256,7 +256,36 @@ const kShotSlides = [
       ('Stickers', 'with heroes', 'Collect them and send\nto friends on Telegram')),
   ShotSlide('08', 'walnut', ['20_gg'], ('Играйте', 'вдвоём', 'На одном устройстве —\nдруг напротив друга'),
       ('Play', 'for two', 'On one device —\nfacing each other')),
+  ShotSlide('09', 'forum', ['r7_charge'], ('Битва', 'за Рим', 'Римский легионер\nпротив варвара'),
+      ('Battle', 'for Rome', 'A Roman legionary\nfaces a barbarian')),
+  ShotSlide('10', 'forest', ['f7_smash'], ('Битва', 'в лесу', 'Эльфийский лучник\nпротив орка'),
+      ('Forest', 'battle', 'An elven archer\nfaces an orc')),
 ];
+
+// Пешка берёт слона. Для двух пешек игра пропускает анимацию боя.
+const _battleFen = 'rn1qkb1r/ppp1pppp/5n2/3b4/4P3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 5';
+
+Future<BoardTheme> _battleTheme(WidgetTester tester, String n) async {
+  final (theme, army) = n == '09' ? ('forum', 'romans') : ('forest', 'elves');
+  final base = await _theme(tester, theme, army: army);
+  final fx = await tester.runAsync<FxSprites?>(loadFxSprites);
+  return base.withCosmetics(fx: fx!);
+}
+
+Future<void> _battleFrame(WidgetTester tester, String n) async {
+  final board = tester.widget<BoardView>(find.byType(BoardView));
+  expect(board.onDrop!(Square.fromName('e4'), Square.fromName('d5')), isTrue);
+  await tester.pump();
+  // Снимаем сразу после удара, пока видны оба бойца, клинок и искры.
+  final phase = kBattleHit + (n == '09' ? 0.012 : 0.025);
+  await tester.pump(kBattleDuration * phase);
+  final painter = tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((w) => w.painter)
+      .whereType<BoardPainter>()
+      .single;
+  expect(painter.anim.battleT, closeTo(phase, 0.001));
+}
 
 const _frames = '../../store/appstore/_frames';
 
@@ -293,6 +322,15 @@ Future<(Widget, Future<void> Function(WidgetTester)?)> _scene(WidgetTester teste
       final c = await fromFen('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5');
       return (
         app(GameScreen(start: const NewMatch(BotLevel.amateur), debugController: c), theme: theme, army: art, texture: tex, lang: lang),
+        null,
+      );
+    case '09' || '10':
+      final theme = await _battleTheme(tester, n);
+      final c = MatchController.fromPosition(fen: _battleFen, level: BotLevel.amateur);
+      await tester.runAsync(c.start);
+      return (
+        app(GameScreen(start: const NewMatch(BotLevel.amateur), debugController: c),
+            boardTheme: theme, lang: lang),
         null,
       );
     case '04':
@@ -379,6 +417,10 @@ Future<void> _duoScene(WidgetTester tester, String n, String lang, DuoPose pose)
     case '02' || '03':
       kv = await savedMatch(tester, fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5');
       theme = n == '02' ? await _theme(tester, 'forum', army: 'romans') : await _theme(tester, 'forest', army: 'elves');
+      route = const GameRoute(ResumeMatch());
+    case '09' || '10':
+      kv = await savedMatch(tester, fen: _battleFen);
+      theme = await _battleTheme(tester, n);
       route = const GameRoute(ResumeMatch());
     case '04':
       route = const LessonRoute(2);
@@ -543,6 +585,7 @@ void _appStoreSlides() {
           }
           await tester.pump(const Duration(seconds: 1));
           await _precache(tester);
+          if (slide.n == '09' || slide.n == '10') await _battleFrame(tester, slide.n);
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile('$_frames/$lang/${device.id}/${slide.n}.png'),

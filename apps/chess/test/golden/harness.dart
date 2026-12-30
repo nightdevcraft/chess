@@ -88,6 +88,7 @@ Widget app(
   List<Object> extra = const [],
   String lang = 'ru',
   PieceArt? army,
+  BoardTheme? boardTheme,
   ui.Image? texture,
   AppConfig? config,
 }) {
@@ -103,7 +104,7 @@ Widget app(
     ],
     child: Consumer(builder: (context, ref, _) {
       final plain = themes[theme]!.withTexture(texture);
-      final t = army == null ? plain : plain.withCosmetics(pieceArt: army);
+      final t = boardTheme ?? (army == null ? plain : plain.withCosmetics(pieceArt: army));
       return BoardThemeScope(
         theme: t,
         child: MaterialApp(
